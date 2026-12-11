@@ -1,0 +1,26 @@
+{
+  "revision": "be1b8ddf442b290060fa1f1dda784078e58275e422dbcfe6dd2566d8bc13f3b3",
+  "reviewReady": false,
+  "gates": [
+    {
+      "gate": "frozenTests",
+      "state": "open"
+    },
+    {
+      "gate": "independentAudit",
+      "state": "open"
+    },
+    {
+      "gate": "legalReview",
+      "state": "open"
+    },
+    {
+      "gate": "allocationAndGovernance",
+      "state": "open"
+    },
+    {
+      "gate": "testnetAndFirstCohort",
+      "state": "open"
+    }
+  ]
+}

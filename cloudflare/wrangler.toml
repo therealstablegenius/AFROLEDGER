@@ -1,0 +1,18 @@
+name = "afroledger-koin-preview"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+[vars]
+NETWORK_CHAIN_ID = "84532"
+AFK_ADDRESS = ""
+GDK_ADDRESS = ""
+
+[[r2_buckets]]
+binding = "KOIN_ARTIFACTS"
+bucket_name = "afroledger-koin-artifacts"
+
+[observability.logs]
+enabled = true
+invocation_logs = false

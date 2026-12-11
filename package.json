@@ -1,0 +1,26 @@
+{
+  "description": "AfroLedger Koin pilot with a virtual Base Sepolia rehearsal and synthetic local roster.",
+  "devDependencies": {
+    "@openzeppelin/contracts": "5.4.0",
+    "ethers": "6.17.0",
+    "ganache": "7.9.2",
+    "solc": "0.8.24"
+  },
+  "name": "afroledger-koin-development",
+  "private": true,
+  "scripts": {
+    "deed:commit": "node scripts/commit-deed.cjs",
+    "deploy:local": "node scripts/deploy-local.cjs",
+    "deploy:sepolia": "node scripts/deploy-base-sepolia.cjs",
+    "gates": "node scripts/release-gates.cjs",
+    "ledger:status": "node scripts/ledger-status.cjs",
+    "ledger:up": "node scripts/start-ledger.cjs",
+    "manifest": "node scripts/manifest.cjs genesis.example.json",
+    "people:add": "node scripts/add-person.cjs",
+    "people:list": "node scripts/ledger-status.cjs --people",
+    "test": "node --test test/pilot.cjs",
+    "rehearse:sepolia": "node scripts/rehearse-sepolia.cjs",
+    "manifest:afk": "node scripts/manifest.cjs genesis-afk.example.json"
+  },
+  "version": "2.1.0-deployable"
+}

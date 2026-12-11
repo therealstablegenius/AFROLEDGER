@@ -1,0 +1,18 @@
+{
+  "network": "virtual-base-sepolia",
+  "chainId": 84532,
+  "sourceRevision": "be1b8ddf442b290060fa1f1dda784078e58275e422dbcfe6dd2566d8bc13f3b3",
+  "reviewedMintPerCoin": "100000",
+  "registeredComponents": 3,
+  "syntheticRosterRecords": 1,
+  "verifiedPayoutGDK": "10.0",
+  "tests": [
+    "duplicate roster wallet rejected",
+    "evidence commit is idempotent",
+    "reversed signatures rejected",
+    "guardian pause blocked payout",
+    "two distinct verifiers authorized payout",
+    "replay rejected"
+  ],
+  "remoteBroadcasts": 0
+}

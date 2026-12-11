@@ -1,0 +1,33 @@
+{
+  "symbol": "GDK",
+  "chainId": 84532,
+  "supply": "100000000000000000000000",
+  "treasury": "0x0000000000000000000000000000000000000001",
+  "guardian": "0x0000000000000000000000000000000000000002",
+  "allocations": [
+    {
+      "name": "Example good-deed rewards",
+      "category": "rewards",
+      "wallet": "0x0000000000000000000000000000000000000003",
+      "amount": "70000000000000000000000"
+    },
+    {
+      "name": "Example operating treasury",
+      "category": "treasury",
+      "wallet": "0x0000000000000000000000000000000000000001",
+      "amount": "29000000000000000000000"
+    },
+    {
+      "name": "Example founder vesting vault",
+      "category": "founder",
+      "wallet": "0x0000000000000000000000000000000000000004",
+      "amount": "1000000000000000000000",
+      "vesting": {
+        "beneficiary": "0x0000000000000000000000000000000000000005",
+        "start": 1798761600,
+        "cliff": 1830297600,
+        "end": 1893456000
+      }
+    }
+  ]
+}
