@@ -42,7 +42,17 @@ async function deployStack(provider){
         parseEther('10'),parseEther('10'));
     for(const v of [verifier1,verifier2])await (await rewards.connect(gdkTreasury).addVerifier(v.address)).wait();
     await (await gdk.connect(gdkTreasury).transfer(rewards,parseEther('1000'))).wait();
+    const programRegistry=await deploy('EvidenceRegistry',governor.address);
+    const programOracle=await deploy('ProgramEvidenceOracle',programRegistry);
+    await (await programRegistry.connect(governor).addAttestor(programOracle)).wait();
+    await (await programOracle.connect(governor).setOperator(attestor.address,true)).wait();
+    const programRewards=await deploy('VerifiedGodKoinRewards',gdk,programRegistry,gdkTreasury.address,gdkGuardian.address,2,parseEther('10'),parseEther('10'));
+    for(const v of [verifier1,verifier2])await (await programRewards.connect(gdkTreasury).addVerifier(v.address)).wait();
+    await (await gdk.connect(gdkTreasury).transfer(programRewards,parseEther('100'))).wait();
     const components=[
+        ['LifeLedger',programOracle,id('private voluntary prevention review v1')],
+        ['DivineLedger',programOracle,id('church verified service v1')],
+        ['ProgramGodKoinRewards',programRewards,id('shared program reward pool v1')],
         ['AfroKoin',afk,plan.coins[0].manifestHash],
         ['GodKoin',gdk,plan.coins[1].manifestHash],
         ['VerifiedGodKoinRewards',rewards,id('virtual Sepolia reward parameters')]
@@ -56,7 +66,7 @@ async function deployStack(provider){
         network:'virtual-base-sepolia',chainId:CHAIN,revision:plan.revision,
         afroLedger:await ledger.getAddress(),evidenceRegistry:await registry.getAddress(),
         ancestryRegistry:await ledger.evidenceRegistry(),afk:await afk.getAddress(),gdk:await gdk.getAddress(),
-        rewards:await rewards.getAddress(),attestor:attestor.address,attestorIndex:9,
+        programOracle:await programOracle.getAddress(),programRegistry:await programRegistry.getAddress(),programRewards:await programRewards.getAddress(),rewards:await rewards.getAddress(),attestor:attestor.address,attestorIndex:9,
         afkTreasury:afkTreasury.address,gdkTreasury:gdkTreasury.address,
         afkGuardian:afkGuardian.address,gdkGuardian:gdkGuardian.address,
         testRecipient:recipient.address,verifiers:[verifier1.address,verifier2.address]
