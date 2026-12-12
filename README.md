@@ -1,5 +1,7 @@
 # AFROLEDGER
-AfroLedger is a development platform for AfroKoin creator and merchant payments, GodKoin rewards for human-verified good deeds, and on-chain evidence verification. Includes Solidity contracts, a virtual Base Sepolia rehearsal, and Cloudflare Worker and private R2 setup.
+AfroLedger is a development platform for AfroKoin and GodKoin. After serving as secretary for the Mayor’s Commission on Reparations in Kansas City, Missouri, Howard “Cricket” Rice began developing AfroKoin to give businesses a way to fund reparations for Foundational Black Americans. AfroKoin is also designed for creator and merchant payments. GodKoin is for doing divine deeds—good deeds that please God. Its reward system is designed to recognize those acts of service after people verify them.
+
+AfroLedger includes on-chain evidence verification, Solidity contracts, a virtual Base Sepolia rehearsal, and setup for a Cloudflare Worker and private R2 storage.
 
 ## Why Howard Rice is developing AfroKoin
 
