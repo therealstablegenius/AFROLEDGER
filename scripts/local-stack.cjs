@@ -13,10 +13,16 @@ async function deployStack(provider){
         return (await new ContractFactory(contract.abi,contract.evm.bytecode.object,deployer).deploy(...args)).waitForDeployment();
     }
     const supply=parseEther('100000').toString();
+    const start=(await provider.getBlock('latest')).timestamp;
+    const beneficiary=deployer.address;
     const manifests=await Promise.all([['AFK',afkTreasury,afkGuardian],['GDK',gdkTreasury,gdkGuardian]].map(async([symbol,t,g])=>{
         const treasury=await t.getAddress(), guardian=await g.getAddress();
         return Buffer.from(JSON.stringify({symbol,chainId:CHAIN,supply,treasury,guardian,
-            allocations:[{name:'Synthetic initial local treasury',category:'treasury',wallet:treasury,amount:supply}]}));
+            allocations:[
+                {name:'Synthetic local treasury',category:'treasury',wallet:treasury,amount:parseEther('98700').toString()},
+                {name:'Synthetic developer allocation',category:'founder',wallet:beneficiary,amount:parseEther('1300').toString(),
+                    vesting:{beneficiary,start,cliff:start+100,end:start+200}}
+            ]}));
     }));
     const plan=await prepare(manifests,artifacts);
     const [afk,gdk]=await (async()=>{

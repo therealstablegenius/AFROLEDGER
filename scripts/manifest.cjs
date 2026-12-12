@@ -1,6 +1,8 @@
 const {readFileSync} = require('node:fs');
 const {getAddress, keccak256, ZeroAddress} = require('ethers');
 
+const DEVELOPER_ALLOCATION = 1300n * 10n ** 18n;
+
 function address(value) {
     const normalized = getAddress(value);
     if (normalized === ZeroAddress) throw new Error('Allocation and governance addresses must be nonzero.');
@@ -30,6 +32,7 @@ function validate(manifest) {
     const allowed = new Set(['community', 'treasury', 'founder', 'investor', 'rewards']);
     const names = new Set();
     let total = 0n;
+    let developer;
     for (const item of manifest.allocations) {
         address(item.wallet);
         if (typeof item.name !== 'string' || !item.name.trim() || names.has(item.name) || !allowed.has(item.category)) {
@@ -37,6 +40,17 @@ function validate(manifest) {
         }
         names.add(item.name);
         total += units(item.amount);
+        if (item.category === 'founder') {
+            if (developer || units(item.amount) !== DEVELOPER_ALLOCATION) {
+                throw new Error('Each coin requires exactly one 1,300-token developer allocation.');
+            }
+            developer = item;
+            const beneficiary = address(item.vesting?.beneficiary);
+            if (address(item.wallet) !== beneficiary ||
+                [manifest.treasury, manifest.guardian].map(address).includes(beneficiary)) {
+                throw new Error('Developer wallet must equal the vesting beneficiary and differ from governance addresses.');
+            }
+        }
         if (item.category === 'founder' || item.category === 'investor' || item.vesting) {
             const {start, cliff, end, beneficiary} = item.vesting ?? {};
             address(beneficiary);
@@ -45,6 +59,7 @@ function validate(manifest) {
             }
         }
     }
+    if (!developer) throw new Error('Missing 1,300-token developer allocation.');
     if (total !== units(manifest.supply)) throw new Error('Allocation amounts must sum to the fixed supply.');
 }
 
@@ -59,4 +74,4 @@ if (require.main === module) {
         process.exitCode = 1;
     }
 }
-module.exports = {validate};
+module.exports = {validate, DEVELOPER_ALLOCATION};

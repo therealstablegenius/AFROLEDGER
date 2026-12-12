@@ -1,7 +1,7 @@
 {
   "network": "virtual-base-sepolia",
   "chainId": 84532,
-  "sourceRevision": "be1b8ddf442b290060fa1f1dda784078e58275e422dbcfe6dd2566d8bc13f3b3",
+  "sourceRevision": "990759b382b526b4f9b251489329bbb52b70d0ea173e999a3a513c8e502fe081",
   "reviewedMintPerCoin": "100000",
   "registeredComponents": 3,
   "syntheticRosterRecords": 1,

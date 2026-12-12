@@ -15,6 +15,11 @@ async function deploy(name, signer, ...args) {
         .waitForDeployment();
 }
 
+async function developerSchedule(provider, beneficiary) {
+    const start = (await provider.getBlock('latest')).timestamp;
+    return {beneficiary, start, cliff:start+100, end:start+200};
+}
+
 async function setup(t) {
     const rpc = ganache.provider({ chain:{chainId:84532}, logging: { quiet: true } });
     t.after(() => rpc.disconnect());
@@ -30,7 +35,7 @@ async function setup(t) {
 
 test('fixed cap and cliff preserve the beneficiary and release only the allocation', async t => {
     const { rpc, provider, admin, recipient, guardian } = await setup(t);
-    const token = await deploy('AfroKoin', admin, admin.address, id('genesis manifest'));
+    const token = await deploy('AfroKoin', admin, admin.address, id('genesis manifest'), await developerSchedule(provider, guardian.address));
     assert.equal(await token.totalSupply(), parseEther('100000'));
     const now = (await provider.getBlock('latest')).timestamp;
     const allocation = parseEther('250');
@@ -48,7 +53,7 @@ test('fixed cap and cliff preserve the beneficiary and release only the allocati
 
 test('claims require live evidence, distinct signers and an available rolling budget', async t => {
     const { rpc, provider, admin, guardian, recipient, verifiers } = await setup(t);
-    const token = await deploy('GodKoin', admin, admin.address, id('genesis GDK'));
+    const token = await deploy('GodKoin', admin, admin.address, id('genesis GDK'), await developerSchedule(provider, guardian.address));
     const ledger = await deploy('AfroLedger', admin, admin.address);
     const registry = new Contract(await ledger.evidenceRegistry(), compiled['EvidenceRegistry.sol'].EvidenceRegistry.abi, admin);
     await (await registry.addAttestor(admin.address)).wait();
@@ -96,8 +101,8 @@ test('claims require live evidence, distinct signers and an available rolling bu
 });
 
 test('creator payments preserve the exact total and isolate withdrawals', async t => {
-    const { admin, recipient, guardian } = await setup(t);
-    const token = await deploy('AfroKoin', admin, admin.address, id('creator pilot genesis'));
+    const { provider, admin, recipient, guardian } = await setup(t);
+    const token = await deploy('AfroKoin', admin, admin.address, id('creator pilot genesis'), await developerSchedule(provider, guardian.address));
     await assert.rejects(deploy('AfroKoinCreatorSplit', admin, token, id('invalid'),
         [recipient.address, recipient.address], [7000, 3000]));
     const split = await deploy('AfroKoinCreatorSplit', admin, token, id('producer agreement'),
@@ -146,16 +151,25 @@ test('release evidence is revision-bound and fails if a review file changes', t 
 });
 
 test('both prepared deployment transactions match their mined receipts and fixed genesis allocations', async t => {
-    const { provider, admin } = await setup(t);
+    const { provider, admin, rpc } = await setup(t);
     const signers=await Promise.all([5,6,7,8].map(index=>provider.getSigner(index)));
+    const developer = await developerSchedule(provider, admin.address);
     const make=(symbol, offset)=>{
         const treasury=signers[offset].address, guardian=signers[offset+1].address;
         const supply='100000000000000000000000';
         return Buffer.from(JSON.stringify({symbol,chainId:84532,supply,treasury,guardian,
-            allocations:[{name:'Local pilot treasury',category:'treasury',wallet:treasury,amount:supply}]}));
+            allocations:[
+                {name:'Local pilot treasury',category:'treasury',wallet:treasury,amount:parseEther('98700').toString()},
+                {name:'Developer',category:'founder',wallet:developer.beneficiary,amount:parseEther('1300').toString(),vesting:developer}
+            ]}));
     };
     const files=[make('AFK',0),make('GDK',2)];
+    const bad=JSON.parse(files[0]);
+    bad.allocations[1].amount=parseEther('1000').toString();
+    bad.allocations[0].amount=parseEther('99000').toString();
+    await assert.rejects(prepare([Buffer.from(JSON.stringify(bad)),files[1]],compiled), /1,300-token/);
     const plan=await prepare(files,compiled);
+    const vaults=[];
     const rebuilt=await prepare(files,compiled);
     assert.deepEqual(plan,rebuilt);
     await assert.rejects(prepare(files.slice().reverse(),compiled),/AFK first/);
@@ -166,7 +180,19 @@ test('both prepared deployment transactions match their mined receipts and fixed
         await transaction.wait();
         const verified=await verifyInitialDeployment(provider,coin,transaction.hash,compiled);
         assert.equal(verified.symbol,coin.symbol);
+        const vault=new Contract(verified.developerVault,compiled['KoinVesting.sol'].GenesisDeveloperVesting.abi,admin);
+        const token=new Contract(verified.address,compiled[coin.contract+'.sol'][coin.contract].abi,admin);
+        assert.equal(await token.balanceOf(coin.treasury),parseEther('98700'));
+        assert.equal(await token.balanceOf(verified.developerVault),parseEther('1300'));
+        await assert.rejects(vault.release.staticCall());
+        vaults.push({vault,token});
         assert.match(verified.address,/^0x[0-9a-fA-F]{40}$/);
         await assert.rejects(verifyInitialDeployment(provider,{...coin,transaction:{...coin.transaction,data:'0x01'}},transaction.hash,compiled),/does not match/);
+    }
+    await rpc.request({method:'evm_increaseTime',params:[210]});
+    await rpc.request({method:'evm_mine',params:[]});
+    for(const {vault,token} of vaults){
+        await (await vault.release()).wait();
+        assert.equal(await token.balanceOf(admin.address),parseEther('1300'));
     }
 });

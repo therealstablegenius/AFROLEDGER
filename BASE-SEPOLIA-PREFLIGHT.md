@@ -12,8 +12,12 @@ broadcasts a transaction. The Cloudflare Worker has no deployment authority.
    two guardians must be separate. Reconcile each manifest to the fixed
    100,000-unit development supply. The validator checks format and balance;
    the operator must verify custody, governance, underlying agreements, and
-   allocation approval independently. The treasury initially receives the
-   entire fixed supply. Allocations in the manifest are a plan for distribution.
+   allocation approval independently. The treasury initially receives 98,700 units.
+   Each token creates and funds its own immutable 1,300-unit developer vesting
+   vault during deployment. In the founder row, wallet is Howard Rice’s reviewed
+   beneficiary address and must match vesting.beneficiary. Read the generated
+   vault address from developerVault(). The other rows describe distributions
+   from the treasury.
 3. Generate a deterministic unsigned plan:
 
    ```sh
@@ -34,10 +38,10 @@ broadcasts a transaction. The Cloudflare Worker has no deployment authority.
    Set `BASE_SEPOLIA_RPC_URL` securely in the environment for this command.
    The RPC must support historical calls for the transaction block. The
    verifier checks chain ID, creation calldata, receipt, symbol, decimals,
-   cap, supply, exact manifest hash, and the treasury balance at the
+   cap, supply, exact manifest hash, developer vault funding and vesting terms, and the treasury balance at the
    end of the deployment block. Wait for the confirmation policy you choose
    and independently check the receipts and verified source with an explorer.
-5. After verifying the coins, configure the separate ledger registry, vesting
+5. After verifying the coins, configure the separate ledger registry, any other vesting
    vaults, creator agreements and human-verified GodKoin reward distributor.
    Inspect the contract and pause permissions before funding, then rehearse
    micropayments and rewards with test tokens and synthetic evidence.

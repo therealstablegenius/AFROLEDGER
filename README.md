@@ -16,6 +16,16 @@ the existing AfroLedger Solidity design. It is a development build for local tes
 and Base Sepolia rehearsal. There is no new chain, token deployment, fundraising,
 liquidity pool, price support, or token distribution.
 
+## Blockchain development approach
+
+AfroLedger is built on Ethereum-compatible smart contracts. The development
+approach is to move quickly through local rehearsals and Base Sepolia pilots for
+creator payments, enterprise participation, and verified rewards.
+
+## Developer allocation
+
+The fixed-supply pilot reserves **1,300 AFK and 1,300 GDK** for founder and developer Howard “Cricket” Rice. Each coin has a 100,000-token supply, so the allocation is 1.3% per coin. During deployment, each token contract creates and funds its own immutable vesting vault with 1,300 tokens. The treasury receives the other 98,700. Use the reviewed beneficiary address and schedule in the founder row of each deployment manifest. The example files still use synthetic addresses.
+
 ## Implemented
 
 - **Fixed supply and published allocation commitments.** Reuses the two independent

@@ -15,13 +15,13 @@
       "name": "Example operating treasury",
       "category": "treasury",
       "wallet": "0x0000000000000000000000000000000000000001",
-      "amount": "29000000000000000000000"
+      "amount": "28700000000000000000000"
     },
     {
-      "name": "Example founder vesting vault",
+      "name": "Example Howard Rice developer allocation",
       "category": "founder",
-      "wallet": "0x0000000000000000000000000000000000000004",
-      "amount": "1000000000000000000000",
+      "wallet": "0x0000000000000000000000000000000000000005",
+      "amount": "1300000000000000000000",
       "vesting": {
         "beneficiary": "0x0000000000000000000000000000000000000005",
         "start": 1798761600,

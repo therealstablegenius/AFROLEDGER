@@ -7,7 +7,7 @@ import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 /// @notice A fixed prefunded allocation with immutable beneficiary and a linear vesting schedule.
-contract KoinVesting is ReentrancyGuard {
+abstract contract KoinVestingSchedule is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     IERC20 public immutable token;
@@ -23,7 +23,7 @@ contract KoinVesting is ReentrancyGuard {
     event Released(address indexed beneficiary, uint256 amount);
 
     constructor(IERC20 token_, address beneficiary_, uint256 allocation_, uint64 start_, uint64 cliff_, uint64 end_) {
-        if (address(token_).code.length == 0 || beneficiary_ == address(0) || allocation_ == 0
+        if (address(token_) == address(0) || beneficiary_ == address(0) || allocation_ == 0
             || start_ > cliff_ || cliff_ > end_ || end_ <= start_ || end_ <= block.timestamp) {
             revert InvalidSchedule();
         }
@@ -49,4 +49,19 @@ contract KoinVesting is ReentrancyGuard {
         token.safeTransfer(beneficiary, amount);
         emit Released(beneficiary, amount);
     }
+}
+
+/// @notice A vesting vault for an already deployed token.
+contract KoinVesting is KoinVestingSchedule {
+    constructor(IERC20 token_, address beneficiary_, uint256 allocation_, uint64 start_, uint64 cliff_, uint64 end_)
+        KoinVestingSchedule(token_, beneficiary_, allocation_, start_, cliff_, end_)
+    {
+        if (address(token_).code.length == 0) revert InvalidSchedule();
+    }
+}
+
+/// @notice Created by the token during genesis, before its runtime code exists.
+contract GenesisDeveloperVesting is KoinVestingSchedule {
+    constructor(address beneficiary_, uint256 allocation_, uint64 start_, uint64 cliff_, uint64 end_)
+        KoinVestingSchedule(IERC20(msg.sender), beneficiary_, allocation_, start_, cliff_, end_) {}
 }

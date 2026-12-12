@@ -1,7 +1,7 @@
 const { readFileSync } = require('node:fs');
 const { Contract, ContractFactory, getAddress, keccak256, JsonRpcProvider } = require('ethers');
 const { compile } = require('./compile.cjs');
-const { validate } = require('./manifest.cjs');
+const { validate, DEVELOPER_ALLOCATION } = require('./manifest.cjs');
 const { revisionDigest } = require('./release-gates.cjs');
 
 const CHAIN = 84532;
@@ -28,8 +28,10 @@ async function prepare(manifestBytes, artifacts = compile()) {
         const name=CONTRACTS[manifest.symbol], artifact=artifacts[name+'.sol'][name];
         const treasury=getAddress(manifest.treasury);
         const factory=new ContractFactory(artifact.abi,artifact.evm.bytecode.object);
-        const {data}=await factory.getDeployTransaction(treasury,manifestHash);
-        return {symbol:manifest.symbol,contract:name,treasury,manifestHash,supplyBaseUnits:manifest.supply,
+        const {vesting} = manifest.allocations.find(item => item.category === 'founder');
+        const developer = {...vesting, beneficiary:getAddress(vesting.beneficiary)};
+        const {data}=await factory.getDeployTransaction(treasury,manifestHash,developer);
+        return {symbol:manifest.symbol,contract:name,treasury,developer,manifestHash,supplyBaseUnits:manifest.supply,
             transaction:{chainId:CHAIN,value:'0',data}};
     }));
     return {chainId:CHAIN,revision:revisionDigest(),coins};
@@ -47,15 +49,26 @@ async function verifyInitialDeployment(provider,coin,transactionHash,artifacts) 
     const artifact=artifacts[coin.contract+'.sol'][coin.contract];
     const token=new Contract(receipt.contractAddress,artifact.abi,provider);
     const supply=BigInt(coin.supplyBaseUnits);
-    const [symbol,decimals,cap,total,manifestHash,treasuryBalance]=await Promise.all([
+    const [symbol,decimals,cap,total,manifestHash,treasuryBalance,developerAllocation,vaultAddress]=await Promise.all([
         token.symbol(),token.decimals(),token.MAX_SUPPLY(),token.totalSupply(),token.genesisManifestHash(),
-        token.balanceOf(coin.treasury,{blockTag:receipt.blockNumber})
+        token.balanceOf(coin.treasury,{blockTag:receipt.blockNumber}), token.DEVELOPER_ALLOCATION(), token.developerVault()
     ]);
     if(symbol!==coin.symbol||decimals!==18n||cap!==supply||total!==supply||
-       manifestHash!==coin.manifestHash||treasuryBalance!==supply) {
+       manifestHash!==coin.manifestHash||treasuryBalance!==supply-DEVELOPER_ALLOCATION||developerAllocation!==DEVELOPER_ALLOCATION) {
         throw new Error('Symbol, supply, manifest or initial treasury balance did not match the plan.');
     }
-    return {symbol,address:receipt.contractAddress,transactionHash,blockNumber:receipt.blockNumber};
+    const vault = new Contract(vaultAddress, artifacts['KoinVesting.sol'].GenesisDeveloperVesting.abi, provider);
+    const [vaultToken, beneficiary, allocation, start, cliff, end, balance] = await Promise.all([
+        vault.token(), vault.beneficiary(), vault.allocation(), vault.start(), vault.cliff(), vault.end(),
+        token.balanceOf(vaultAddress, {blockTag:receipt.blockNumber})
+    ]);
+    if (vaultToken !== getAddress(receipt.contractAddress) || beneficiary !== coin.developer.beneficiary ||
+        allocation !== DEVELOPER_ALLOCATION || balance !== allocation ||
+        start !== BigInt(coin.developer.start) || cliff !== BigInt(coin.developer.cliff) ||
+        end !== BigInt(coin.developer.end)) {
+        throw new Error('Developer vault does not match the reviewed genesis allocation.');
+    }
+    return {symbol,address:receipt.contractAddress,transactionHash,blockNumber:receipt.blockNumber,developerVault:vaultAddress};
 }
 
 async function main() {

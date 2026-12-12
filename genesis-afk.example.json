@@ -1,1 +1,33 @@
-{"allocations":[{"amount":"70000000000000000000000","category":"community","name":"Example community commerce","wallet":"0x0000000000000000000000000000000000000003"},{"amount":"29000000000000000000000","category":"treasury","name":"Example operating treasury","wallet":"0x0000000000000000000000000000000000000001"},{"amount":"1000000000000000000000","category":"founder","name":"Example founder vesting vault","vesting":{"beneficiary":"0x0000000000000000000000000000000000000005","cliff":1830297600,"end":1893456000,"start":1798761600},"wallet":"0x0000000000000000000000000000000000000004"}],"chainId":84532,"guardian":"0x0000000000000000000000000000000000000002","supply":"100000000000000000000000","symbol":"AFK","treasury":"0x0000000000000000000000000000000000000001"}
+{
+  "allocations": [
+    {
+      "amount": "70000000000000000000000",
+      "category": "community",
+      "name": "Example community commerce",
+      "wallet": "0x0000000000000000000000000000000000000003"
+    },
+    {
+      "amount": "28700000000000000000000",
+      "category": "treasury",
+      "name": "Example operating treasury",
+      "wallet": "0x0000000000000000000000000000000000000001"
+    },
+    {
+      "amount": "1300000000000000000000",
+      "category": "founder",
+      "name": "Example Howard Rice developer allocation",
+      "vesting": {
+        "beneficiary": "0x0000000000000000000000000000000000000005",
+        "cliff": 1830297600,
+        "end": 1893456000,
+        "start": 1798761600
+      },
+      "wallet": "0x0000000000000000000000000000000000000005"
+    }
+  ],
+  "chainId": 84532,
+  "guardian": "0x0000000000000000000000000000000000000002",
+  "supply": "100000000000000000000000",
+  "symbol": "AFK",
+  "treasury": "0x0000000000000000000000000000000000000001"
+}
