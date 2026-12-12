@@ -128,3 +128,7 @@ See [Release decision and open gates](RELEASE-NOTES.md) and the [500-item roadma
 The updated rewards contract packs a timestamp and reward amount into one storage
 slot per claim and accumulates expired records locally before persisting the rolling
 window. Payouts can continue only within fixed limits and from existing treasury funds.
+
+## About the developer
+
+[Howard “Cricket” Rice, Kansas City technology entrepreneur](https://github.com/therealstablegenius/cinepi5/blob/main/docs/howard-rice.md), also develops [Say the Name](https://saythename.cricket/#sensory), an assistive communication project. His developer profile includes additional projects and licensing contact information.
