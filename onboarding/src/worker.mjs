@@ -1,5 +1,7 @@
 import { getAddress, verifyMessage, Interface } from 'ethers';
 import { html, js } from './page.mjs';
+import {research} from './research.mjs';
+import {researchHtml,researchJs} from './research-page.mjs';
 const PREFIX='/join-ledger';
 const HEADERS={'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-frame-options':'DENY','content-security-policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"};
 const response=(body,status=200,headers={})=>Response.json(body,{status,headers:{...HEADERS,...headers}});
@@ -78,6 +80,8 @@ export default {
   if(u.origin!==e.PUBLIC_ORIGIN)return response({error:'Use the official AfroLedger domain.'},421);
   if(req.method==='GET'&&(path===PREFIX||path===PREFIX+'/'))return new Response(html,{headers:{...HEADERS,'content-type':'text/html; charset=utf-8'}});
   if(req.method==='GET'&&path===PREFIX+'/app.js')return new Response(js,{headers:{...HEADERS,'content-type':'text/javascript; charset=utf-8'}});
+  if(req.method==='GET'&&path===PREFIX+'/research')return new Response(researchHtml,{headers:{...HEADERS,'content-type':'text/html; charset=utf-8'}});
+  if(req.method==='GET'&&path===PREFIX+'/research.js')return new Response(researchJs,{headers:{...HEADERS,'content-type':'text/javascript; charset=utf-8'}});
   if(!path.startsWith(PREFIX+'/api/'))return response({error:'Not found.'},404);
   if(!e.DB||!e.LIMITER)return response({error:'Membership service not configured.'},503);
   try{
@@ -90,6 +94,7 @@ export default {
    if(path===PREFIX+'/api/challenge')return await challenge(b,e);
    if(path===PREFIX+'/api/verify')return await verify(b,e);
    const m=await session(req,e);if(!m)return response({error:'Sign in first.'},401);
+   if(path.startsWith(PREFIX+'/api/research/'))return await research(path.slice((PREFIX+'/api/research/').length),b,e,m,response);
    if(path===PREFIX+'/api/logout'){await stmt(e,'DELETE FROM sessions WHERE digest=?',m.digest).run();return response({ok:true},200,{'set-cookie':expired})}
    if(path===PREFIX+'/api/support'&&topics.includes(b.topic)){const id=crypto.randomUUID();await stmt(e,'INSERT INTO support_requests(id,member_id,topic,created_at) VALUES(?,?,?,?)',id,m.id,b.topic,now()).run();return response({ok:true,id},201)}
    return response({error:'Not found or invalid request.'},404);

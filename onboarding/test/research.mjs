@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {validated,summarize} from '../src/research.mjs';
+test('strict answer schema',()=>{assert.equal(validated('heritage',{descent:0,identity:0,age:1,region:1,extra:0}),null);assert.equal(validated('constructor',{}),null);assert.ok(validated('heritage',{descent:0,identity:0,age:1,region:1}));});
+test('small groups suppressed and no release below threshold',()=>{const a={descent:0,identity:0,age:1,region:1};assert.equal(summarize('heritage',[a]),null);const rows=Array.from({length:40},(_,i)=>({...a,age:i===0?2:1}));const result=summarize('heritage',rows);assert.equal(result.find(x=>x.key==='age').status,'suppressed');assert.equal(result.find(x=>x.key==='identity').status,'released');});
