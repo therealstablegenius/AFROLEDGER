@@ -28,9 +28,36 @@ signature order, guardian pause and claim replay.
 
 Use only test wallets and synthetic data. The local roster is a restricted
 file with no production identity or encryption integration. It is excluded
-from the ZIP and must stay out of R2. Local chain state is ephemeral.
-After a reset, old roster decisions may no longer be valid. Use a clean
-working copy for a fresh exercise. If a process crashes while holding a
+from the ZIP and must stay out of R2. The interactive local chain now uses an on-disk Ganache database.
+For disposable or cycling hosts, set LEDGER_STATE_DIR to an absolute path on
+an externally persistent volume, identically for every ledger command. It
+holds .ledger-state/ganache, deployments/local.json, and data/people.json.
+A database on an ephemeral host filesystem is still ephemeral.
+
+**Migration gate:** do not stop an existing in-memory ledger until its exact
+state is secured. An old manifest alone is not a chain-state backup. If no
+compatible database backup exists, do not silently create a replacement chain
+under the same addresses. For a purely synthetic, empty-roster rehearsal,
+a separately approved fresh initialization is possible but is not continuity
+of the prior chain. Keep the existing hourly recovery procedure until migration
+and restart verification succeed.
+
+For a new synthetic rehearsal on a verified persistent volume, run ledger:up
+and deploy:local once, then ledger:status. Record chain ID, contract addresses,
+block hash, total supplies, reward reserve and roster count. Stop gracefully,
+restart ledger:up (not deploy:local), and compare all saved values and the
+recorded block hash. A changed balance may be a legitimate transaction; reconcile
+with actual receipts rather than resetting it. The startup guard rejects missing
+contract code when an existing manifest is present, and deploy:local rejects
+existing records or a non-pristine deployer account.
+
+Use a persistent host supervisor with restart-on-failure. Preserve the database,
+manifest and roster together in an encrypted, access-controlled, host-independent
+backup while the chain and roster writers are stopped or quiesced. Never publish
+the database or roster. Keep routine recovery logs locally, send a daily summary,
+and immediately escalate failed recovery or unexplained integrity differences.
+The reporting policy must be configured in the actual recovery controller; this
+repository change does not modify that controller. If a process crashes while holding a
 local lock, confirm it has stopped before removing its `.lock` file.
 
 ## Prepare public testnet transactions for a later review

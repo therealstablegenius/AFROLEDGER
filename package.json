@@ -20,7 +20,8 @@
     "people:list": "node scripts/ledger-status.cjs --people",
     "test": "node --test test/pilot.cjs",
     "rehearse:sepolia": "node scripts/rehearse-sepolia.cjs",
-    "manifest:afk": "node scripts/manifest.cjs genesis-afk.example.json"
+    "manifest:afk": "node scripts/manifest.cjs genesis-afk.example.json",
+    "test:persistence": "node --test test/persistence.cjs"
   },
   "version": "2.1.0-deployable"
 }
