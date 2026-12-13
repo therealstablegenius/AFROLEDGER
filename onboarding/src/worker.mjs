@@ -78,6 +78,7 @@ export default {
  async fetch(req,e){
   const u=new URL(req.url),path=u.pathname;
   if(u.origin!==e.PUBLIC_ORIGIN)return response({error:'Use the official AfroLedger domain.'},421);
+  if(req.method==='GET'&&path==='/')return Response.redirect(e.PUBLIC_ORIGIN+PREFIX,302);
   if(req.method==='GET'&&(path===PREFIX||path===PREFIX+'/'))return new Response(html,{headers:{...HEADERS,'content-type':'text/html; charset=utf-8'}});
   if(req.method==='GET'&&path===PREFIX+'/app.js')return new Response(js,{headers:{...HEADERS,'content-type':'text/javascript; charset=utf-8'}});
   if(req.method==='GET'&&path===PREFIX+'/research')return new Response(researchHtml,{headers:{...HEADERS,'content-type':'text/html; charset=utf-8'}});
