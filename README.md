@@ -9,7 +9,7 @@ AfroLedger includes on-chain evidence verification, Solidity contracts, a virtua
 
 ## AfroKoin genesis reference
 
-**400 commemorative years × 52 weeks per year × $1 per week = $20,800 per AFK.** AfroLedger chose one symbolic dollar per week to commemorate the historical framework. At a planned supply of 100,000 AFK, the arithmetic implies $2.08 billion across all units. The benchmark is separate from actual trade prices, treasury reserves, funds raised and any right to cash redemption. It applies only to AfroKoin.
+AfroLedger sets a founding reference of $140 million per AFK: a $14 trillion reparations funding target divided by 100,000 planned AFK. At that benchmark, $1.40 corresponds to 0.00000001 AFK before fees. This reference is a planning measure. Live purchases, cash redemption and market prices are separate from the target. Assess progress through enterprise funds actually received, amounts distributed and household outcomes.
 
 ## Why Howard Rice is developing AfroKoin
 
