@@ -1,11 +1,15 @@
 const fs=require('node:fs');
-const {join,dirname}=require('node:path');
+const {join,dirname,isAbsolute}=require('node:path');
 const {randomUUID}=require('node:crypto');
 const {JsonRpcProvider}=require('ethers');
 
 const ROOT=join(__dirname,'..');
-const roster=join(ROOT,'data','people.json');
-const deployment=join(ROOT,'deployments','local.json');
+const configured=process.env.LEDGER_STATE_DIR;
+if(configured && !isAbsolute(configured)) throw new Error('LEDGER_STATE_DIR must be an absolute persistent volume path.');
+const STATE=configured||ROOT;
+const roster=join(STATE,'data','people.json');
+const deployment=join(STATE,'deployments','local.json');
+const database=join(STATE,'.ledger-state','ganache');
 const CHAIN=84532;
 
 function read(file,fallback) {
@@ -54,4 +58,4 @@ function cli(main){
     main().catch(error=>{console.error(error.message);process.exitCode=1;});
 }
 
-module.exports={ROOT,roster,deployment,CHAIN,read,write,locked,localhost,connect,cli};
+module.exports={ROOT,STATE,roster,deployment,database,CHAIN,read,write,locked,localhost,connect,cli};
