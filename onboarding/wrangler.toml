@@ -4,7 +4,7 @@ compatibility_date = "2026-12-13"
 workers_dev = false
 preview_urls = false
 [vars]
-PUBLIC_ORIGIN = "https://afroledger.org"
+PUBLIC_ORIGIN = "https://join.afroledger.org"
 CHAIN_ID = "84532"
 MEMBERSHIP_REGISTRY = ""
 RESEARCH_ENABLED = "false"
@@ -25,6 +25,6 @@ namespace_id = "812413"
 simple = { limit = 20, period = 60 }
 [triggers]
 crons = ["17 * * * *"]
-# Add verified, narrow zone routes only after staging:
-# afroledger.org/join-ledger
-# afroledger.org/join-ledger/*
+[[routes]]
+pattern = "join.afroledger.org"
+custom_domain = true
