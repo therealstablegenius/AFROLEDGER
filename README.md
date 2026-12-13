@@ -3,6 +3,10 @@ AfroLedger is a development platform for AfroKoin and GodKoin. After serving as 
 
 AfroLedger includes on-chain evidence verification, Solidity contracts, a virtual Base Sepolia rehearsal, and setup for a Cloudflare Worker and private R2 storage.
 
+## AfroKoin genesis reference
+
+**400 commemorative years × 52 weeks per year × $1 per week = $20,800 per AFK.** AfroLedger chose one symbolic dollar per week to commemorate the historical framework. At a planned supply of 100,000 AFK, the arithmetic implies $2.08 billion across all units. The benchmark is separate from actual trade prices, treasury reserves, funds raised and any right to cash redemption. It applies only to AfroKoin.
+
 ## Why Howard Rice is developing AfroKoin
 
 After serving as secretary for the Mayor’s Commission on Reparations in Kansas City, Missouri, Howard “Cricket” Rice began developing AfroKoin to give businesses a way to fund reparations for Foundational Black Americans. Enterprise-funded reparations are the goal of this independent AfroLedger project. [About the Mayor’s Commission on Reparations](https://www.kcmo.gov/programs-initiatives/reparations).
