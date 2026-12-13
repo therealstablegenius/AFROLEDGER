@@ -3,6 +3,10 @@ AfroLedger is a development platform for AfroKoin and GodKoin. After serving as 
 
 AfroLedger includes on-chain evidence verification, Solidity contracts, a virtual Base Sepolia rehearsal, and setup for a Cloudflare Worker and private R2 storage.
 
+## Economic restoration framework
+
+[Read the Economic Restoration page](docs/economic-restoration.html). This public-facing framework explains the $14.3 trillion historical benchmark, separate $1 trillion enterprise and restoration-asset objectives, and interactive scenario calculations. These are historical estimates and planning goals, not token collateral, current valuation or promised returns.
+
 ## AfroKoin genesis reference
 
 **400 commemorative years × 52 weeks per year × $1 per week = $20,800 per AFK.** AfroLedger chose one symbolic dollar per week to commemorate the historical framework. At a planned supply of 100,000 AFK, the arithmetic implies $2.08 billion across all units. The benchmark is separate from actual trade prices, treasury reserves, funds raised and any right to cash redemption. It applies only to AfroKoin.
