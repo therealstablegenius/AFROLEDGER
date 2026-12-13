@@ -8,16 +8,16 @@ PUBLIC_ORIGIN = "https://afroledger.org"
 CHAIN_ID = "84532"
 MEMBERSHIP_REGISTRY = ""
 RESEARCH_ENABLED = "false"
-# Set the actual D1 ID before deployment. Do not use the preview database.
+# Provisioned D1 databases. Apply schema migrations before deployment.
 [[d1_databases]]
 binding = "DB"
 database_name = "afroledger-members"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "56dea2dd-165a-4a35-8282-78679968cded"
 migrations_dir = "migrations"
 [[d1_databases]]
 binding = "RESEARCH_DB"
 database_name = "afroledger-research"
-database_id = "REPLACE_WITH_RESEARCH_D1_ID"
+database_id = "ba754b6e-2f09-4fdc-8b4f-c5eb1e79c06e"
 migrations_dir = "research-migrations"
 [[ratelimits]]
 name = "LIMITER"
