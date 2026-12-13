@@ -1,0 +1,24 @@
+name = "afroledger-onboarding"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-13"
+workers_dev = false
+preview_urls = false
+[vars]
+PUBLIC_ORIGIN = "https://afroledger.org"
+CHAIN_ID = "84532"
+MEMBERSHIP_REGISTRY = ""
+# Set the actual D1 ID before deployment. Do not use the preview database.
+[[d1_databases]]
+binding = "DB"
+database_name = "afroledger-members"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "812413"
+simple = { limit = 20, period = 60 }
+[triggers]
+crons = ["17 * * * *"]
+# Add verified, narrow zone routes only after staging:
+# afroledger.org/join-ledger
+# afroledger.org/join-ledger/*
