@@ -1,10 +1,11 @@
 {
   "name": "afroledger-seo-worker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "test": "node build.mjs && node --test test.mjs",
     "deploy": "npx --yes wrangler@4 deploy --config wrangler.toml"
   }
 }
