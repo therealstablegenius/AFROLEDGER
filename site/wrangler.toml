@@ -14,7 +14,7 @@ run_worker_first = ["/api/*", "/signin-with-chatgpt", "/signout*", "/sign-in", "
 
 [vars]
 # Comma-separated wallet addresses that get editor access (Editor desk, Jobs Editor, Church Admin).
-EDITOR_WALLETS = ""
+EDITOR_WALLETS = "0xb45353965f56add3610d41019aEdC69461494236"
 
 # Shared member database with join.afroledger.org.
 [[d1_databases]]
@@ -34,4 +34,12 @@ crons = []
 
 [[routes]]
 pattern = "preview.afroledger.org"
+custom_domain = true
+
+[[routes]]
+pattern = "afroledger.org"
+custom_domain = true
+
+[[routes]]
+pattern = "www.afroledger.org"
 custom_domain = true
