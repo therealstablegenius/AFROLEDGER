@@ -64,7 +64,7 @@ footer{color:var(--muted);font-size:13px;padding:24px 0;border-top:1px solid var
 <tr><td>0.00000001 AFK</td><td>1 in 10 trillion</td></tr>
 </tbody></table>
 <p>These shares describe AfroKoin's place in the reparative objective. They are not prices, market values or promises of payment.</p>
-<div class="card"><p><b>Founding reference.</b> AfroLedger sets a founding reference of $140 million per AFK: the $14 trillion reparations funding target divided by 100,000 planned AFK. At that benchmark, $1.40 corresponds to 0.00000001 AFK before fees. This reference is a planning measure. Live purchases, cash redemption and market prices are separate from the target. Assess progress through enterprise funds actually received, amounts distributed and household outcomes.</p></div>
+<div class="card"><p><b>Mission benchmark, not a price.</b> Each AFK stands for 1 in 100,000 of AfroLedger's \$14 trillion mission benchmark. That share is a way to track progress against the benchmark. It is not a price or a value, and AfroKoin is not for sale. Progress is measured by enterprise funds actually received, amounts distributed and household outcomes.</p></div>
 
 <h2>4. The AfroLedger economic philosophy</h2>
 <p>Rather than assign AfroKoin an arbitrary starting price, AfroLedger anchors it to a benchmark grounded in centuries of economic injustice.</p>
