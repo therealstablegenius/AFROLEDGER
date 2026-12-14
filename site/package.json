@@ -1,0 +1,11 @@
+{
+  "name": "afroledger-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test test/*.test.mjs",
+    "deploy": "node build.mjs && wrangler deploy"
+  },
+  "dependencies": { "ethers": "6.17.0" }
+}

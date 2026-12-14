@@ -1,0 +1,37 @@
+name = "afroledger-site"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-13"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"
+run_worker_first = ["/api/*", "/signin-with-chatgpt", "/signout*", "/sign-in", "/login", "/logout", "/economic-restoration*", "/nucleus", "/marketplace", "/benchmark"]
+
+[vars]
+# Comma-separated wallet addresses that get editor access (Editor desk, Jobs Editor, Church Admin).
+EDITOR_WALLETS = ""
+
+# Shared member database with join.afroledger.org.
+[[d1_databases]]
+binding = "DB"
+database_name = "afroledger-members"
+database_id = "56dea2dd-165a-4a35-8282-78679968cded"
+migrations_dir = "migrations"
+migrations_table = "site_migrations"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "812414"
+simple = { limit = 30, period = 60 }
+
+[triggers]
+crons = []
+
+[[routes]]
+pattern = "preview.afroledger.org"
+custom_domain = true
