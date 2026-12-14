@@ -4573,13 +4573,23 @@ function oaMp3Sync(buf, from) {
   for (let i = from; i < buf.length - 1; i++) if (buf[i] === 0xFF && (buf[i + 1] & 0xE0) === 0xE0) return i;
   return -1;
 }
+async function oaGetRange(env, item, offset, length) {
+  if (!item.url) return env.BUCKET.get(item.key, {range:{offset, length}});
+  try {
+    const r = await withTimeout(fetch(item.url, {headers:{Range:'bytes=' + offset + '-' + (offset + length - 1)}, redirect:'follow'}), 15000);
+    if (r.status !== 206 || !r.body) return null;
+    return r;
+  } catch { return null; }
+}
 function oaStream(env) {
   // v2: R2 bytes are piped natively (no per-byte JavaScript), so the stream stays inside the
   // Worker CPU limit. The schedule is read once, then followed locally (it is deterministic).
   const ts = typeof IdentityTransformStream === 'function' ? new IdentityTransformStream() : new TransformStream();
   const out = ts.writable;
   (async () => {
-    let lib, sim, clock = Date.now();
+    let lib, sim, clock = Date.now(), fill = null; const extLen = {};
+    const oaExtLen = async u => { try { const r = await withTimeout(fetch(u, {method:'HEAD', redirect:'follow'}), 8000); const n = +r.headers.get('content-length') || 0;
+      if (r.ok && n > 0) { extLen[u + '#u'] = r.url || u; return n; } } catch {} return 0; };
     try {
       const cur = await oaCurrent(env); lib = cur.lib; sim = oaClone(cur.st);
       for (let n = 0; n < 20000; n++) {
@@ -4587,12 +4597,31 @@ function oaStream(env) {
         oaAdvance(lib, sim, clock);
         const c = sim.current;
         let item = oaFind(lib, c.id), elapsed = Math.max(0, (clock - c.started) / 1000 + c.offset), remain = Math.max(0.25, (c.end - clock) / 1000);
-        if (!item || item.mime !== 'audio/mpeg' || !item.bytes || !(item.duration > 0)) { item = oaFind(lib, OA_STANDBY); elapsed = ((clock - c.started) / 1000) % item.duration; }
+        // v3: Archive.org mixes (public MP3 files) are passed through with HTTP Range requests.
+        let ext = null;
+        if (item && item.extUrl && item.mime === 'audio/mpeg' && item.enabled !== false && item.duration > 0) {
+          if (!(item.extUrl in extLen)) extLen[item.extUrl] = await oaExtLen(item.extUrl);
+          if (extLen[item.extUrl] > 0) ext = {url:extLen[item.extUrl + '#u'] || item.extUrl, bytes:extLen[item.extUrl], duration:item.duration};
+        }
+        if (ext) item = ext;
+        else if (!item || item.mime !== 'audio/mpeg' || !item.bytes || !(item.duration > 0)) {
+          // v3: items that can only play in their own player (Mixcloud, SoundCloud, YouTube) are covered
+          // with the station's stored songs, in a fixed order per item, instead of the quiet standby bed.
+          if (!fill) fill = (lib.items || []).filter(i => i.kind === 'music' && i.enabled !== false && i.mime === 'audio/mpeg' && i.bytes > 0 && i.duration > 0 && i.key).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+          if (fill.length) {
+            let t = Math.max(0, (clock - c.started) / 1000), k = 0;
+            for (const ch of String(c.id) + c.started) k = (k * 31 + ch.charCodeAt(0)) % 100003;
+            let j = k % fill.length, guard = 0;
+            while (t >= fill[j].duration && guard++ < 5000) { t -= fill[j].duration; j = (j + 1) % fill.length; }
+            item = fill[j]; elapsed = t; remain = Math.max(0.25, Math.min(remain, item.duration - t));
+          } else { item = oaFind(lib, OA_STANDBY); elapsed = ((clock - c.started) / 1000) % item.duration; }
+        }
         const rate = item.bytes / item.duration;
         let start = Math.min(item.bytes, Math.floor(elapsed * rate));
         const end = Math.min(item.bytes, start + Math.ceil(remain * rate));
         // Skip a leading ID3v2 tag, then start on an MP3 frame. Only a few KB are read in JavaScript.
-        const probe = await env.BUCKET.get(item.key, {range:{offset:start, length:Math.min(8192, Math.max(1, end - start))}});
+        const probe = await oaGetRange(env, item, start, Math.min(8192, Math.max(1, end - start)));
+        if (!probe && ext) { extLen[oaFind(lib, c.id).extUrl] = 0; continue; }
         if (!probe) throw new Error('missing');
         const pb = new Uint8Array(await probe.arrayBuffer());
         let skip = 0;
@@ -4600,7 +4629,8 @@ function oaStream(env) {
         if (skip < pb.length) { const s = oaMp3Sync(pb, skip); skip = s < 0 ? skip : s; }
         const from = Math.min(end, start + skip);
         if (end - from > 0) {
-          const o = await env.BUCKET.get(item.key, {range:{offset:from, length:end - from}});
+          const o = await oaGetRange(env, item, from, end - from);
+          if (!o && ext) { extLen[oaFind(lib, c.id).extUrl] = 0; continue; }
           if (!o) throw new Error('missing');
           await o.body.pipeTo(out, {preventClose:true});
         }
