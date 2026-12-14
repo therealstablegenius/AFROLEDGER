@@ -25,6 +25,9 @@ Read [docs/NUCLEUS.md](../docs/NUCLEUS.md) for the full guide, including deploym
 | `node scripts/admin-smoke.mjs` | 51-step admin check against a local `wrangler dev` |
 | `npm run autopilot:smoke` | 26-step check of the hands-off operators against local `npm run dev` |
 | `npm run db:migrate` | Apply migrations to the live D1 database |
+| `/deploy` (page) | Genesis deploy: create AfroKoin and GodKoin from your own MetaMask on Base Sepolia or Base mainnet, with on-chain checks and downloadable genesis files |
+| `node nucleus/scripts/build-genesis-artifacts.cjs` | Rebuild the /deploy page bytecode after changing the coin contracts (run from the repo root) |
+| `scripts/go-live.sh sepolia\|mainnet AFK GDK PAY_TO` | Point the marketplace at deployed coins and redeploy; `DRY_RUN=1` previews, the `.before-switch.bak` file undoes |
 | `npm run deploy` | Deploy to nucleus.afroledger.org |
 | `npm run show` | Write today's AfroLedger Daily |
 
