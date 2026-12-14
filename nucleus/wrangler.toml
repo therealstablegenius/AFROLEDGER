@@ -54,7 +54,14 @@ simple = { limit = 120, period = 60 }
 pattern = "nucleus.afroledger.org"
 custom_domain = true
 
-# Hourly: expire intents, clear nonces, index NucleusCheckout receipts.
+# Workers AI: optional Llama Guard safety check for the listing reviewer. Remove this block to run on rules only.
+[ai]
+binding = "AI"
+
+# Autopilot (src/autopilot.mjs):
+#   every 5 min: listing reviewer, report handler, watchdog
+#   hourly:      janitor (expire intents, clear nonces/sessions, index receipts); 13-16 UTC show producer; 23 UTC ops digest
 [triggers]
-crons = ["23 * * * *"]
+crons = ["*/5 * * * *", "23 * * * *"]
+# Optional ops alerts to a webhook you own (Discord/Slack): wrangler secret put OPS_WEBHOOK_URL
 # Secrets (never commit): wrangler secret put STEWARD_TOKEN

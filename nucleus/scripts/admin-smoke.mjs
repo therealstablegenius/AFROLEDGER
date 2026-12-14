@@ -10,6 +10,7 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(B)) { console.error('Refusing to 
 let pass = 0; const ok = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; } else { pass++; console.log('ok  ', m); } };
 const call = async (p, { method = 'GET', body, auth } = {}) => { const r = await fetch(B + p, { method, headers: { 'content-type': 'application/json', ...(auth ? { authorization: 'Bearer ' + auth } : {}) }, body: body ? JSON.stringify(body) : undefined }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = t; } return { s: r.status, j, h: r.headers }; };
 const sign = async (w, action, payload) => { const { j } = await call('/api/auth/nonce'); return { nonce: j.nonce, payload, signature: await w.signMessage(await signedMessage(ORIGIN, CHAIN, action, j.nonce, payload)) }; };
+const DAY = new Date().toISOString().slice(0, 10); // today (UTC), so it is the newest approved episode
 const owner = Wallet.createRandom(), mod = Wallet.createRandom(), seller = Wallet.createRandom(), other = Wallet.createRandom();
 
 let r = await call('/admin'); ok(r.s === 200 && /script-src 'self'/.test(r.h.get('content-security-policy')) && r.h.get('cache-control') === 'no-store', 'admin page served with strict CSP, no-store');
@@ -64,9 +65,9 @@ ok((await call('/api/pay-request?merchant=' + slug + '&token=GDK&amount=1')).s =
 await call('/api/admin/merchants/' + slug, { method: 'POST', auth: OT, body: { action: 'resume' } });
 ok((await call('/api/pay-request?merchant=' + slug + '&token=' + r.j[0].accepts[0] + '&amount=1')).s === 200, 'resumed merchant checkout works');
 
-ok((await call('/api/show', { method: 'POST', auth: STEW, body: { day: '2026-12-13', body: 'Draft script', source: 'smoke' } })).s === 200, 'daily show upload with steward token');
-ok((await call('/api/admin/shows/2026-12-13', { method: 'POST', auth: OT, body: { action: 'edit', body: 'Edited script' } })).s === 200, 'edit show');
-ok((await call('/api/admin/shows/2026-12-13', { method: 'POST', auth: OT, body: { action: 'approve' } })).s === 200, 'approve show');
+ok((await call('/api/show', { method: 'POST', auth: STEW, body: { day: DAY, body: 'Draft script', source: 'smoke' } })).s === 200, 'daily show upload with steward token');
+ok((await call('/api/admin/shows/' + DAY, { method: 'POST', auth: OT, body: { action: 'edit', body: 'Edited script' } })).s === 200, 'edit show');
+ok((await call('/api/admin/shows/' + DAY, { method: 'POST', auth: OT, body: { action: 'approve' } })).s === 200, 'approve show');
 r = await call('/api/show'); ok(r.j.body === 'Edited script', 'approved edited show airs');
 
 ok((await call('/api/admin/admins/' + owner.address, { method: 'POST', auth: OT, body: { action: 'deactivate' } })).s === 409, 'cannot remove last owner');

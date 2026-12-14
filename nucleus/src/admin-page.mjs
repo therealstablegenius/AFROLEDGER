@@ -63,7 +63,12 @@ function filterBar(fields,onApply){const inputs={};const bar=h('div',{class:'bar
 const qs=o=>{const u=new URLSearchParams();for(const [k,v] of Object.entries(o||{}))if(v)u.set(k,v);const s=u.toString();return s?'?'+s:''};
 async function download(path,name){try{const b=await api(path);const a=h('a',{href:URL.createObjectURL(b),download:name});document.body.append(a);a.click();a.remove()}catch(x){toast(x.message,true)}}
 
-const SECTIONS=[['overview','Overview','overview.read'],['listings','Listings','listings.read'],['reports','Reports','reports.read'],['intents','Intents','intents.read'],['members','Members','members.read'],['merchants','Merchants','merchants.read'],['shows','Daily show','shows.read'],['receipts','Receipts','receipts.read'],['admins','Admins','admins.read'],['settings','Settings','settings.read'],['audit','Audit log','audit.read']];
+const sumText=o=>{if(!o)return'';const lab=k=>k.replace(/([A-Z])/g,' $1').replace(/_/g,' ').toLowerCase();return Object.entries(o).filter(([,v])=>v!=null).map(([k,v])=>k==='checks'&&typeof v==='object'?Object.entries(v).map(([n,c])=>lab(n)+' '+(c.ok?'ok':'DOWN')).join(', '):(typeof v==='object'?lab(k)+': '+(Object.entries(v).map(([a,b])=>a+' '+b).join(', ')||'none'):lab(k)+': '+v)).join(' · ')};
+const opPill=op=>!op.enabled?pill('off','bad'):!op.lastRun?pill('waiting for first run',''):op.lastRun.summary&&op.lastRun.summary.skipped?pill('skipped',''):pill(op.lastRun.ok?'running':'failed',op.lastRun.ok?'ok':'bad');
+function autopilotPanel(a){if(!a)return h('p',{class:'muted',text:'Autopilot status unavailable (run migration 0003).'});
+  return h('div',{},h('p',{},pill('Autopilot '+(a.master?'ON':'OFF'),a.master?'ok':'bad'),' ',a.autoNotice?h('span',{class:'muted',text:'Automatic notice up: "'+a.autoNotice+'"'}):h('span',{class:'muted',text:'Hands-off operators run on a schedule. Every decision is in the audit log as autopilot:<operator>.'})),
+   table([['Operator',o=>h('div',{},h('b',{text:o.label}),h('div',{class:'muted',text:o.every}))],['Status',o=>opPill(o)],['Last run',o=>o.lastRun?when(o.lastRun.at):'never'],['Result',o=>o.lastRun?sumText(o.lastRun.summary):'']],a.operators))}
+const SECTIONS=[['overview','Overview','overview.read'],['autopilot','Autopilot','autopilot.read'],['listings','Listings','listings.read'],['reports','Reports','reports.read'],['intents','Intents','intents.read'],['members','Members','members.read'],['merchants','Merchants','merchants.read'],['shows','Daily show','shows.read'],['receipts','Receipts','receipts.read'],['admins','Admins','admins.read'],['settings','Settings','settings.read'],['audit','Audit log','audit.read']];
 function nav(){const n=$('#nav');n.replaceChildren(...SECTIONS.filter(s=>can(s[2])).map(s=>h('button',{'aria-current':String(s[0]===CURRENT),onclick:()=>show(s[0])},s[1])))}
 async function show(name,state){CURRENT=name;nav();const v=$('#view');v.replaceChildren(h('p',{class:'muted',text:'Loading...'}));try{const node=await VIEWS[name](state||{});v.replaceChildren(...[].concat(node))}catch(x){if(x.message!=='signed out')v.replaceChildren(h('p',{class:'muted',text:'Could not load: '+x.message}))}}
 
@@ -73,8 +78,16 @@ async overview(){const o=await api('/overview');const sum=(rows,k)=>rows.filter(
   return [h('h1',{text:'Overview'}),h('p',{class:'muted',text:'Network '+r.network+(r.mainnet?' (mainnet: real koins)':' (test koins)')+' · live trading '+(r.liveTrading?'on':'off')+' · as of '+new Date(o.at).toLocaleString()}),
    h('div',{class:'cards'},[['Pending listings',sum(o.listings,'pending'),'listings'],['Live listings',sum(o.listings,'live'),'listings'],['Open reports',sum(o.reports,'open'),'reports'],['Open intents',sum(o.intents,'open'),'intents'],['Quotes (24h)',o.quotes24h,'intents'],['Genesis seats used',gen+' / '+o.settings.genesis_cap,'members'],['Show drafts',sum(o.shows,'draft'),'shows'],['Receipts',o.receipts.reduce((a,x)=>a+x.n,0),'receipts']].map(c=>h('div',{class:'card'},h('b',{text:String(c[1])}),h('span',{text:c[0]})))),
    h('h2',{text:'Kill switches'}),h('p',{},['listings_paused','intents_paused','require_member_to_list'].map(k=>h('span',{},pill(k.replace(/_/g,' ')+': '+(o.settings[k]==='1'?'ON':'off'),o.settings[k]==='1'?'bad':'ok'),' ')),o.settings.site_notice?h('span',{class:'muted'},' Site notice: "'+o.settings.site_notice+'"'):''),
+   h('h2',{text:'Autopilot'}),autopilotPanel(o.autopilot),
    h('h2',{text:'Launch readiness'}),h('ul',{class:'check'},r.items.map(i=>h('li',{},pill(i.done?'done':'to do',i.done?'ok':'bad'),' ',i.label,i.done?'':h('span',{class:'fix',text:i.fix})))),
    h('h2',{text:'Recent admin activity'}),table([['When',a=>when(a.at)],['Who',a=>short(a.actor)+' ('+a.role+')'],['Action',a=>a.action],['Target',a=>h('code',{class:'s'},short(a.target||''))]],o.recent,'No admin activity yet.')]},
+async autopilot(){const a=await api('/autopilot');
+  const run=n=>act('/autopilot/run',{operator:n},()=>show('autopilot'));
+  return [h('h1',{text:'Autopilot'}),h('p',{class:'muted',text:'These operators run The Nucleus with no one at the keyboard. Turn the whole autopilot or any one operator off in Settings; Run now works even when an operator is off.'}),
+   autopilotPanel(a),
+   h('div',{class:'bar'},a.operators.map(o=>btn('Run '+o.label.toLowerCase()+' now',()=>run(o.name),{perm:'autopilot.run'}))),
+   h('h2',{text:'What the autopilot will never do'}),h('ul',{},a.limits.map(l=>h('li',{text:l}))),
+   h('h2',{text:'Run history (last 60)'}),table([['When',r=>when(r.finished_at)],['Operator',r=>r.operator],['Result',r=>pill(r.summary&&r.summary.skipped?'skipped':(r.ok?'ok':'failed'),r.ok?'ok':'bad')],['Details',r=>sumText(r.summary)]],a.runs,'No runs yet. The first runs happen within 5 minutes of deploying.')]},
 async listings(s){s=Object.assign({status:'pending'},s);const rows=await api('/listings'+qs(s));const sel=new Set();
   const bulk=a=>()=>{if(!sel.size)return toast('Select listings first.',true);act('/listings/bulk',{ids:[...sel],action:a},()=>show('listings',s))};
   const one=(id,a,extra)=>act('/listings/'+id,Object.assign({action:a},extra||{}),()=>show('listings',s));

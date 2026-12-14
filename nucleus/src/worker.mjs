@@ -9,6 +9,7 @@ import { explainContract } from './explain.mjs';
 import { html, appJs } from './page.mjs';
 import { handleAdmin, handleReport, requireAdmin, audit, writeGate, merchantPaused, merchantOverrides, getSettings } from './admin.mjs';
 import { adminHtml, adminJs } from './admin-page.mjs';
+import { runSchedule } from './autopilot.mjs';
 import qrcode from 'qrcode-generator';
 
 export function qrSvg(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 4, scalable: true }); }
@@ -74,6 +75,9 @@ async function indexReceipts(env) {
   return n;
 }
 
+// What the autopilot operators may call. Read-only chain access and the receipts indexer; nothing that signs or pays.
+const autopilotDeps = env => ({ rpc, broadcast, indexReceipts, explain: a => explainContract({ address: a, network: env.NETWORK, rpc: (mm, pp) => rpc(env, mm, pp) }) });
+
 const listings = (env, kind) => env.DB.prepare(`SELECT * FROM listings WHERE status='live' ${kind ? 'AND kind=?' : ''} ORDER BY featured DESC, created_at DESC LIMIT 200`).bind(...(kind ? [kind] : [])).all().then(r => r.results);
 const intents = env => env.DB.prepare(`SELECT i.*, (SELECT json_group_array(json_object('solver',q.solver,'price_atomic',q.price_atomic,'route',json(q.route))) FROM quotes q WHERE q.intent_id=i.id) AS quotes FROM intents i WHERE status='open' AND expires_at>? ORDER BY created_at DESC LIMIT 200`).bind(now()).all().then(r => r.results.map(x => ({ ...x, want: JSON.parse(x.want), quotes: JSON.parse(x.quotes || '[]') })));
 
@@ -91,10 +95,10 @@ export default {
       if (m === 'GET' && p === '/') return new Response(html(env), { headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss:; frame-ancestors 'none'" } });
       if (m === 'GET' && (p === '/admin' || p === '/admin/')) return new Response(adminHtml(env), { headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'content-security-policy': ADMIN_CSP } });
       if (m === 'GET' && p === '/admin.js') return new Response(adminJs, { headers: { ...SEC, 'content-type': 'text/javascript;charset=utf-8', 'cache-control': 'no-store' } });
-      if (p.startsWith('/api/admin/')) return await handleAdmin(req, env, url, { signed, body, broadcast, indexReceipts, origin: url.origin, ip: req.headers.get('cf-connecting-ip') || null });
+      if (p.startsWith('/api/admin/')) return await handleAdmin(req, env, url, { signed, body, broadcast, indexReceipts, autopilotDeps: autopilotDeps(env), origin: url.origin, ip: req.headers.get('cf-connecting-ip') || null });
       if (m === 'POST' && p === '/api/reports') return await handleReport(req, env, signed);
       if (m === 'GET' && p === '/app.js') return new Response(appJs, { headers: { ...SEC, 'content-type': 'text/javascript;charset=utf-8' } });
-      if (m === 'GET' && p === '/api/health') { const st = await getSettings(env); return json({ ok: true, network: env.NETWORK, liveTrading: env.LIVE_TRADING === 'true', mode: env.NETWORK === 'eip155:8453' ? 'mainnet' : 'test koins (Base Sepolia)', notice: st.site_notice || null, listingsOpen: st.listings_paused !== '1', intentsOpen: st.intents_paused !== '1' }); }
+      if (m === 'GET' && p === '/api/health') { const st = await getSettings(env); const auto = st.site_notice ? null : (await env.DB.prepare("SELECT value FROM settings WHERE key='auto_notice'").first().catch(() => null))?.value; return json({ ok: true, network: env.NETWORK, liveTrading: env.LIVE_TRADING === 'true', mode: env.NETWORK === 'eip155:8453' ? 'mainnet' : 'test koins (Base Sepolia)', notice: st.site_notice || auto || null, listingsOpen: st.listings_paused !== '1', intentsOpen: st.intents_paused !== '1' }); }
       if (m === 'GET' && p === '/api/merchants') { const ov = await merchantOverrides(env); return json(MERCHANTS.map(x => ({ ...x, checkout: ov[x.slug]?.status || 'active' }))); }
       if (m === 'GET' && p === '/api/assets') return json(assets(env).filter(a => !url.searchParams.get('layer') || a.layer === url.searchParams.get('layer')));
       if (m === 'GET' && p === '/api/native') return json(NATIVE_LISTINGS);
@@ -146,7 +150,7 @@ export default {
         const x = s.payload, idv = crypto.randomUUID();
         await env.DB.prepare('INSERT INTO listings(id,kind,merchant,title,description,price_atomic,token,standard,contract,token_id,royalty_bps,seller,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
           .bind(idv, x.kind, x.merchant, x.title, x.description || '', String(x.price_atomic), x.token, x.standard || null, x.contract || null, x.token_id ? String(x.token_id) : null, Number(x.royalty_bps || 0), s.signer, 'pending', now()).run();
-        return json({ id: idv, status: 'pending', note: 'A steward reviews new listings before they go live.' }, 201);
+        return json({ id: idv, status: 'pending', note: 'New listings are checked against marketplace policy (usually within 5 minutes) before they go live.' }, 201);
       }
       let mm;
       if (m === 'POST' && (mm = p.match(/^\/api\/listings\/([0-9a-f-]{36})\/(approve|hide)$/))) {
@@ -208,9 +212,16 @@ export default {
       return bad('server error', 500);
     }
   },
-  async scheduled(_e, env) {
-    await env.DB.batch([env.DB.prepare('DELETE FROM nonces WHERE expires_at<=?').bind(now()), env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at<=?').bind(now()), env.DB.prepare("UPDATE intents SET status='expired' WHERE status='open' AND expires_at<=?").bind(now())]);
-    try { await indexReceipts(env); } catch {}
+  // Hands-off operators (src/autopilot.mjs). The hourly janitor still expires intents, clears nonces and
+  // sessions and indexes receipts even when the autopilot switch is off.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil((async () => {
+      if (event.cron === '23 * * * *') {
+        await env.DB.batch([env.DB.prepare('DELETE FROM nonces WHERE expires_at<=?').bind(now()), env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at<=?').bind(now()), env.DB.prepare("UPDATE intents SET status='expired' WHERE status='open' AND expires_at<=?").bind(now())]);
+        try { await indexReceipts(env); } catch {}
+      }
+      await runSchedule(env, event.cron, autopilotDeps(env), new Date(event.scheduledTime || Date.now()));
+    })());
   },
 };
 

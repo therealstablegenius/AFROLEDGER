@@ -90,6 +90,21 @@ The following were left out of reference package 2 because this repo already has
 - **CSV exports:** exported files neutralize spreadsheet formulas.
 - **Legacy routes:** the older steward routes (`/api/listings/:id/approve|hide`, `/api/show`, `/api/receipts/index`) still work with the token. They now also accept admin sessions with the right role, and they write to the audit log.
 
+## Autopilot (hands-off operation)
+
+The Nucleus runs itself. Six operators in `nucleus/src/autopilot.mjs` run on two Cloudflare cron triggers (`*/5 * * * *` and `23 * * * *`). Each one has its own switch in Admin > Settings, with a master `autopilot` switch over all of them. All switches are on by default.
+
+| Operator | When | What it does |
+|---|---|---|
+| Listing reviewer | every 5 min | Checks pending listings against written policy and approves or rejects them. Rejected: investment or trading claims (returns, APY, presale, perps, leverage), prohibited items, phishing (seed phrases, up-front sends), off-site chat links, zero prices, suspended sellers. For NFTs it runs the contract explainer: a hard red flag (unlimited mint, admin can take items, supply can be raised) means reject, and unverified source means hold. With the Workers AI binding it also runs Llama Guard 3. Held listings wait `autopilot_hold_hours` (default 24) for a human, then are turned down with a reason. |
+| Report handler | every 5 min | Hides a listing once `autopilot_report_threshold` (default 3) different wallets report it, or once a report comes in and the listing fails a re-check. It resolves those reports and dismisses reports that are still open after 14 days. |
+| Watchdog | every 5 min | Checks the database, the chain RPC and the x402 facilitator. After 2 RPC failures in a row it posts an automatic site notice, and it clears the notice when the RPC recovers. A human `site_notice` always takes priority. |
+| Janitor | hourly | Expires intents, clears nonces and sessions, cancels open intents beyond 20 per wallet, and indexes checkout receipts. It flags (never suspends) wallets with 5 or more rejections in 7 days by adding a note on the member record. |
+| Show producer | hourly 13:00-16:00 UTC | If the Pi's draft passes checks, it publishes the draft. The checks block dollar prices, percentages, buy/sell calls, investment words, links and any number not in the facts. If the draft fails, or none arrived, it writes and publishes a facts-only episode. |
+| Ops digest | 23:23 UTC | Writes a daily summary of autopilot and human actions, failed runs and queues. If you set `OPS_WEBHOOK_URL` (a Discord or Slack webhook you own), it also posts the summary there, along with failure and watchdog alerts. |
+
+What the autopilot will never do: move funds, sign transactions or hold keys. Turn on live trading, mainnet or regulated features. Add or change admins, or edit any setting except its own automatic notice. Suspend members. Delete anything. Every decision goes in the audit log as `autopilot:<operator>`, and any admin can reverse it. Admin > Autopilot shows each operator's status, last run and history. A steward can press "Run now" there.
+
 ## Daily show (Axiom0 + Ollama)
 
 `nucleus/daily-show/daily-show.mjs` gathers real marketplace facts and checks Axiom0. It then asks a local Ollama model for a six-part script: Opening, Marketplace, Technology, Verification, Community and Closing. The default host is Qriket.
@@ -98,7 +113,7 @@ The following were left out of reference package 2 because this repo already has
 - **Facts only:** the model gets no wallet, payment, trading or shell tools. It is told never to invent prices or present synthetic numbers as real.
 - **Output:** `.txt`, `.md` and `.json` rundowns go to `daily-show/out/`. Audio comes from Piper (`PIPER_MODEL`) or espeak-ng.
 - **Scheduling:** `daily-show/systemd/` runs the show at 06:41 every day on a Raspberry Pi. Copy `daily-show/env.example` to `daily-show/.env` and use `llama3.2:3b` on a Pi 5.
-- **Review:** `--upload` sends a draft. Nothing airs until a steward approves it in the admin console.
+- **Review:** `--upload` sends a draft. With the autopilot on, the show producer checks it at 13:23 UTC and publishes it if it passes; otherwise it airs a facts-only episode instead. With the autopilot off, nothing airs until a steward approves it.
 
 ## Regulated items that stay gated
 

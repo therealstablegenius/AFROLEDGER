@@ -3,3 +3,4 @@ node_modules/
 daily-show/out/
 .dev.vars
 daily-show/.env
+wrangler.dev.toml

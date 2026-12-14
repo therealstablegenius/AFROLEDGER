@@ -20,9 +20,10 @@ Read [docs/NUCLEUS.md](../docs/NUCLEUS.md) for the full guide, including deploym
 |---|---|
 | `npm install` | Install pinned dependencies |
 | `npm test` | Unit tests (Worker helpers, x402, MCP, explainer, admin, daily show) |
-| `npm run dev` | Local Worker at http://127.0.0.1:8787 (needs Node 22+) |
+| `npm run dev` | Local Worker at http://127.0.0.1:8787 (needs Node 22+). Leaves out the Workers AI binding so no Cloudflare login is needed, and turns on `/__scheduled` for testing the autopilot |
 | `npx wrangler d1 migrations apply afroledger-nucleus --local` | Local database tables |
 | `node scripts/admin-smoke.mjs` | 51-step admin check against a local `wrangler dev` |
+| `npm run autopilot:smoke` | 26-step check of the hands-off operators against local `npm run dev` |
 | `npm run db:migrate` | Apply migrations to the live D1 database |
 | `npm run deploy` | Deploy to nucleus.afroledger.org |
 | `npm run show` | Write today's AfroLedger Daily |

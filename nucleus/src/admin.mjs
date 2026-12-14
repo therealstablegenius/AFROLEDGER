@@ -5,6 +5,7 @@
 // - Admin responses are never cached and never get a wildcard CORS header.
 // The console never holds keys or moves funds. Payments stay wallet to wallet on chain.
 import { MERCHANTS } from './catalog.mjs';
+import { autopilotStatus, runOperator, OPERATORS } from './autopilot.mjs';
 import { wallet, now, csv as receiptsCsv, sha256Hex } from './core.mjs';
 
 export const ROLES = ['viewer', 'support', 'moderator', 'steward', 'owner'];
@@ -18,6 +19,7 @@ export const PERMS = {
   'listings.moderate': 'moderator', 'intents.cancel': 'moderator', 'members.note': 'moderator',
   'shows.publish': 'steward', 'members.manage': 'steward', 'merchants.manage': 'steward', 'receipts.index': 'steward',
   'receipts.export': 'steward', 'cache.purge': 'steward', 'listings.delete': 'steward', 'audit.export': 'steward', 'admins.read': 'steward',
+  'autopilot.read': 'viewer', 'autopilot.run': 'steward',
   'settings.write': 'owner', 'admins.manage': 'owner', 'sessions.manage': 'owner',
 };
 export const can = (role, perm) => !!PERMS[perm] && (RANK[role] || 0) >= RANK[PERMS[perm]];
@@ -29,6 +31,13 @@ export const SETTINGS = {
   genesis_cap: { def: '25', check: v => /^\d{1,4}$/.test(v) && +v >= 1, help: 'Seats in the genesis group.' },
   session_hours: { def: '8', check: v => /^\d{1,2}$/.test(v) && +v >= 1 && +v <= 24, help: 'Admin sign-in lifetime (1 to 24 hours).' },
   site_notice: { def: '', check: v => v.length <= 280, help: 'Banner shown on the marketplace (280 characters max, plain text).' },
+  autopilot: { def: '1', check: v => v === '0' || v === '1', help: 'Master switch for the hands-off operators. Off = every operator stops; humans run everything.' },
+  autopilot_listings: { def: '1', check: v => v === '0' || v === '1', help: 'Listing reviewer: approve or reject pending listings against policy every 5 minutes.' },
+  autopilot_reports: { def: '1', check: v => v === '0' || v === '1', help: 'Report handler: hide listings that reach the report threshold or fail a re-check.' },
+  autopilot_show: { def: '1', check: v => v === '0' || v === '1', help: 'Show producer: check and publish the daily show, or write a facts-only episode.' },
+  autopilot_watchdog: { def: '1', check: v => v === '0' || v === '1', help: 'Watchdog: check chain, explorer and x402 every 5 minutes and post an automatic notice when the chain is down.' },
+  autopilot_report_threshold: { def: '3', check: v => /^\d{1,2}$/.test(v) && +v >= 1, help: 'Separate reports that hide a listing automatically.' },
+  autopilot_hold_hours: { def: '24', check: v => /^\d{1,3}$/.test(v) && +v >= 1, help: 'Hours a held listing waits for a human before the reviewer turns it down.' },
 };
 
 export async function getSettings(env) {
@@ -177,7 +186,7 @@ export async function handleAdmin(req, env, url, ctx) {
       count('SELECT role, COUNT(*) n FROM admins WHERE active=1 GROUP BY role'),
       count('SELECT * FROM audit_log ORDER BY id DESC LIMIT 12'),
     ]);
-    return ok({ at: new Date().toISOString(), listings, intents, quotes24h: quotes24[0]?.n || 0, receipts, shows, reports, members, admins, recent, settings: await getSettings(env), readiness: await readiness(env) });
+    return ok({ at: new Date().toISOString(), listings, intents, quotes24h: quotes24[0]?.n || 0, receipts, shows, reports, members, admins, recent, settings: await getSettings(env), readiness: await readiness(env), autopilot: await autopilotStatus(env).catch(() => null) });
   }
 
   // Listings moderation
@@ -365,6 +374,14 @@ export async function handleAdmin(req, env, url, ctx) {
   }
 
   // Settings
+  if (m === 'GET' && p === '/autopilot') { let e; if ((e = need('autopilot.read'))) return e; return ok(await autopilotStatus(env)); }
+  if (m === 'POST' && p === '/autopilot/run') {
+    let e; if ((e = need('autopilot.run'))) return e;
+    const b = await ctx.body(req); const name = String(b?.operator || '');
+    if (!OPERATORS[name]) return no('unknown operator');
+    const r = await runOperator(env, name, ctx.autopilotDeps || {}, { force: true });
+    await log('autopilot.run', name, { ok: r.ok }); return ok(r);
+  }
   if (m === 'GET' && p === '/settings') {
     let e; if ((e = need('settings.read'))) return e;
     const vals = await getSettings(env);

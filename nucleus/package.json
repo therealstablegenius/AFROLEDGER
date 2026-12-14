@@ -3,12 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "node scripts/dev-config.mjs && wrangler dev -c wrangler.dev.toml --test-scheduled",
     "test": "node --test test/*.mjs",
     "check": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy",
     "db:migrate": "wrangler d1 migrations apply afroledger-nucleus --remote",
-    "show": "node daily-show/daily-show.mjs"
+    "show": "node daily-show/daily-show.mjs",
+    "autopilot:smoke": "node scripts/autopilot-smoke.mjs"
   },
   "dependencies": {
     "ethers": "6.17.0",
