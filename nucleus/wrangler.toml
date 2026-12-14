@@ -28,7 +28,7 @@ LIVE_TRADING = "false"
 [[d1_databases]]
 binding = "DB"
 database_name = "afroledger-nucleus"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "65918bac-ecc8-4b5f-b3dc-74fece0500df"
 migrations_dir = "migrations"
 
 [[durable_objects.bindings]]
@@ -62,6 +62,8 @@ binding = "AI"
 #   every 5 min: listing reviewer, report handler, watchdog
 #   hourly:      janitor (expire intents, clear nonces/sessions, index receipts); 13-16 UTC show producer; 23 UTC ops digest
 [triggers]
-crons = ["*/5 * * * *", "23 * * * *"]
+# Free plan: account cron slots are full, so site visits drive the schedule (see visitTick in src/worker.mjs).
+# On Workers Paid, restore: crons = ["*/5 * * * *", "23 * * * *"]
+crons = []
 # Optional ops alerts to a webhook you own (Discord/Slack): wrangler secret put OPS_WEBHOOK_URL
 # Secrets (never commit): wrangler secret put STEWARD_TOKEN

@@ -81,8 +81,32 @@ const autopilotDeps = env => ({ rpc, broadcast, indexReceipts, explain: a => exp
 const listings = (env, kind) => env.DB.prepare(`SELECT * FROM listings WHERE status='live' ${kind ? 'AND kind=?' : ''} ORDER BY featured DESC, created_at DESC LIMIT 200`).bind(...(kind ? [kind] : [])).all().then(r => r.results);
 const intents = env => env.DB.prepare(`SELECT i.*, (SELECT json_group_array(json_object('solver',q.solver,'price_atomic',q.price_atomic,'route',json(q.route))) FROM quotes q WHERE q.intent_id=i.id) AS quotes FROM intents i WHERE status='open' AND expires_at>? ORDER BY created_at DESC LIMIT 200`).bind(now()).all().then(r => r.results.map(x => ({ ...x, want: JSON.parse(x.want), quotes: JSON.parse(x.quotes || '[]') })));
 
+async function runCron(env, cron, at = new Date()) {
+  if (cron === '23 * * * *') {
+    await env.DB.batch([env.DB.prepare('DELETE FROM nonces WHERE expires_at<=?').bind(now()), env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at<=?').bind(now()), env.DB.prepare("UPDATE intents SET status='expired' WHERE status='open' AND expires_at<=?").bind(now())]);
+    try { await indexReceipts(env); } catch {}
+  }
+  await runSchedule(env, cron, autopilotDeps(env), at);
+}
+
+// Visit-driven ticks: on accounts with no free cron slots, site traffic drives the same schedule.
+// Each slot is claimed atomically in settings so only one request per window runs it.
+const TICKS = [['tick_fast', 300, '*/5 * * * *'], ['tick_hourly', 3600, '23 * * * *']];
+async function visitTick(env) {
+  if (env.VISIT_TICKS === 'false') return;
+  for (const [key, every, cron] of TICKS) {
+    try {
+      const t = now();
+      await env.DB.prepare("INSERT OR IGNORE INTO settings (key,value,updated_by,updated_at) VALUES (?,'0','autopilot:tick',?)").bind(key, t).run();
+      const r = await env.DB.prepare("UPDATE settings SET value=?, updated_at=? WHERE key=? AND CAST(value AS INTEGER)<=?").bind(String(t), t, key, t - every).run();
+      if (r.meta?.changes) await runCron(env, cron);
+    } catch {}
+  }
+}
+
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
+    if (ctx?.waitUntil && env.DB) ctx.waitUntil(visitTick(env));
     const url = new URL(req.url), p = url.pathname, m = req.method;
     if (m === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST', 'access-control-allow-headers': 'content-type,authorization,PAYMENT-SIGNATURE', 'access-control-expose-headers': 'PAYMENT-REQUIRED,PAYMENT-RESPONSE' } });
     // Public writes and admin sign-in share the strict limiter; signed-in admin actions get their own, larger bucket.
@@ -215,13 +239,7 @@ export default {
   // Hands-off operators (src/autopilot.mjs). The hourly janitor still expires intents, clears nonces and
   // sessions and indexes receipts even when the autopilot switch is off.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil((async () => {
-      if (event.cron === '23 * * * *') {
-        await env.DB.batch([env.DB.prepare('DELETE FROM nonces WHERE expires_at<=?').bind(now()), env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at<=?').bind(now()), env.DB.prepare("UPDATE intents SET status='expired' WHERE status='open' AND expires_at<=?").bind(now())]);
-        try { await indexReceipts(env); } catch {}
-      }
-      await runSchedule(env, event.cron, autopilotDeps(env), new Date(event.scheduledTime || Date.now()));
-    })());
+    ctx.waitUntil(runCron(env, event.cron, new Date(event.scheduledTime || Date.now())));
   },
 };
 
