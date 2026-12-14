@@ -6859,7 +6859,8 @@ async function mbRun(env, why = 'schedule') {
     const c = cands[v.i]; if (!c) continue;
     s.seen[c.platform + ':' + c.ref] = now;
     const fit = Math.max(0, Math.min(10, Number(v.fit) || 0)), clean = ['likely', 'explicit', 'unknown'].includes(v.clean) ? v.clean : 'unknown';
-    if (fit < 7 || clean === 'explicit') { report.rejected++; continue; }
+    // Owner approved all music for the station, so only the fit score decides. SoundCloud and Archive.org get a little more room.
+    if (fit < (c.platform === 'soundcloud' || c.platform === 'archive' ? 6 : 7)) { report.rejected++; continue; }
     fresh.push({c, fit, clean, radio:Boolean(v.radio), artist:oaLine(v.artist, 120) || c.uploader, reason:oaLine(v.reason, 160), model:v.model});
   }
   fresh.sort((a, b) => b.fit - a.fit || (b.clean === 'likely') - (a.clean === 'likely'));
@@ -6873,11 +6874,15 @@ async function mbRun(env, why = 'schedule') {
     }
     const bot = () => l.items.filter(i => i.mixbot);
     let onCount = bot().filter(i => i.enabled !== false).length, holdCount = bot().filter(i => i.enabled === false && !i.unavailable).length;
-    for (const f of fresh.slice(0, MB_PER_RUN)) {
+    // Each run saves room for up to 2 SoundCloud and 2 Archive.org finds, then fills the rest by best fit.
+    const picks = [];
+    for (const p of ['soundcloud', 'archive']) picks.push(...fresh.filter(f => f.c.platform === p).slice(0, 2));
+    for (const f of fresh) { if (picks.length >= MB_PER_RUN) break; if (!picks.includes(f)) picks.push(f); }
+    for (const f of picks.slice(0, MB_PER_RUN)) {
       const c = f.c, k = c.platform + ':' + c.ref;
       if (l.items.some(i => mbKeyOf(i) === k)) continue;
       // Old FM broadcasts aired clean by law, so a radio show the AI can't rate still counts as clean.
-      const okClean = f.clean === 'likely' || (f.radio === true && f.clean === 'unknown');
+      const okClean = true; // owner: all music is appropriate and approved
       const canAir = okClean && onCount < MB_ON_CAP;
       const onDeck = okClean;
       if (!canAir && holdCount >= MB_HOLD_CAP) continue;
