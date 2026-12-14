@@ -11,6 +11,8 @@ AfroLedger includes on-chain evidence verification, Solidity contracts, a virtua
 
 AfroLedger sets a founding reference of $140 million per AFK: a $14 trillion reparations funding target divided by 100,000 planned AFK. At that benchmark, $1.40 corresponds to 0.00000001 AFK before fees. This reference is a planning measure. Live purchases, cash redemption and market prices are separate from the target. Assess progress through enterprise funds actually received, amounts distributed and household outcomes.
 
+[How the $14 trillion benchmark is calculated](https://nucleus.afroledger.org/benchmark): about 40 million eligible descendants × about $350,000 average per-person wealth disparity ≈ $14 trillion (Darity and Mullen; their count of about 41 million gives $14.3 trillion). Each of the 100,000 AFK represents an equal share of this aspirational reparative objective, so 1 AFK is 1 in 100,000 and 0.00000001 AFK is 1 in 10 trillion. These shares are not prices, market values or promises of payment.
+
 ## Why Howard Rice is developing AfroKoin
 
 After serving as secretary for the Mayor’s Commission on Reparations in Kansas City, Missouri, Howard “Cricket” Rice began developing AfroKoin to give businesses a way to fund reparations for Foundational Black Americans. Enterprise-funded reparations are the goal of this independent AfroLedger project. [About the Mayor’s Commission on Reparations](https://www.kcmo.gov/programs-initiatives/reparations).

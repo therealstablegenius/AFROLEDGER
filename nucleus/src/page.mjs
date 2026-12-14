@@ -78,7 +78,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 
 <section data-panel="assets" hidden><h2>AI asset catalog by layer</h2><p>Identifiers for research and routing. No prices and no advice. Only issuer-verified contract addresses are shown.</p><div id="assets"></div></section>
 
-<section data-panel="trust" hidden><h2>Reserves</h2><p>Live on-chain balances of the AfroLedger treasury wallets.</p><pre id="reserves">loading...</pre>
+<section data-panel="trust" hidden><h2>Reserves</h2><p>Live on-chain balances of the AfroLedger treasury wallets. Read <a href="/benchmark">how the $14 trillion benchmark is calculated</a>.</p><pre id="reserves">loading...</pre>
 <h2>Receipts for tax and audit</h2><form id="csvform" class="card"><label>Wallet<input name="payer" placeholder="0x..." required></label><button>Download CSV</button></form></section>
 
 <section data-panel="show" hidden><h2>AfroLedger Daily</h2><p>Written each morning by the Axiom0 + Ollama producer. A steward approves before it airs.</p><pre id="show">loading...</pre></section>
@@ -86,7 +86,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 <section data-panel="steward" hidden><h2>Steward desk</h2><p>Quick actions. The <a href="/admin">admin console</a> has the full moderation queue, members, merchants, settings and audit log.</p><div class="card"><label>Steward token<input id="stoken" type="password" autocomplete="off"></label><p>Kept only in this tab.</p>
 <label>Listing ID<input id="slisting"></label><button id="approve">Approve listing</button> <button class="secondary" id="hide">Hide listing</button>
 <label>Show day (YYYY-MM-DD)<input id="sday"></label><button id="approveshow">Approve show</button><pre id="smsg"></pre></div></section>
-<footer>The Nucleus by AfroLedger. Non-custodial. Contracts: NucleusCheckout, AgentSpendVault, AgentRegistry, TaskEscrow, ComputeVoucher, ModelRoyaltySplitter. Regulated products stay off until licensed partners sign on.</footer>
+<footer><a href="/benchmark">How the $14 trillion benchmark is calculated</a><br>The Nucleus by AfroLedger. Non-custodial. Contracts: NucleusCheckout, AgentSpendVault, AgentRegistry, TaskEscrow, ComputeVoucher, ModelRoyaltySplitter. Regulated products stay off until licensed partners sign on.</footer>
 </main></body></html>`;
 
 export const appJs = `

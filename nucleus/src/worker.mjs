@@ -10,6 +10,7 @@ import { html, appJs } from './page.mjs';
 import { handleAdmin, handleReport, requireAdmin, audit, writeGate, merchantPaused, merchantOverrides, getSettings } from './admin.mjs';
 import { adminHtml, adminJs } from './admin-page.mjs';
 import { deployHtml, deployJs, deployKeccakJs } from './deploy-page.mjs';
+import { benchmarkHtml } from './benchmark-page.mjs';
 import { runSchedule } from './autopilot.mjs';
 import qrcode from 'qrcode-generator';
 
@@ -119,6 +120,7 @@ export default {
     try {
       if (m === 'GET' && p === '/') return new Response(html(env), { headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss:; frame-ancestors 'none'" } });
       if (m === 'GET' && (p === '/admin' || p === '/admin/')) return new Response(adminHtml(env), { headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'content-security-policy': ADMIN_CSP } });
+      if (m === 'GET' && (p === '/benchmark' || p === '/benchmark/')) return new Response(benchmarkHtml(), { headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public, max-age=300', 'content-security-policy': ADMIN_CSP } });
       if (m === 'GET' && (p === '/deploy' || p === '/deploy/')) return new Response(deployHtml(), { headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'content-security-policy': ADMIN_CSP } });
       if (m === 'GET' && p === '/deploy.js') return new Response(deployJs, { headers: { ...SEC, 'content-type': 'text/javascript;charset=utf-8', 'cache-control': 'no-store' } });
       if (m === 'GET' && p === '/deploy-keccak.js') return new Response(deployKeccakJs, { headers: { ...SEC, 'content-type': 'text/javascript;charset=utf-8', 'cache-control': 'public, max-age=3600' } });
