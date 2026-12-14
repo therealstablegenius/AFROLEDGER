@@ -6876,8 +6876,10 @@ async function mbRun(env, why = 'schedule') {
     for (const f of fresh.slice(0, MB_PER_RUN)) {
       const c = f.c, k = c.platform + ':' + c.ref;
       if (l.items.some(i => mbKeyOf(i) === k)) continue;
-      const canAir = f.clean === 'likely' && onCount < MB_ON_CAP;
-      const onDeck = f.clean === 'likely';
+      // Old FM broadcasts aired clean by law, so a radio show the AI can't rate still counts as clean.
+      const okClean = f.clean === 'likely' || (f.radio === true && f.clean === 'unknown');
+      const canAir = okClean && onCount < MB_ON_CAP;
+      const onDeck = okClean;
       if (!canAir && holdCount >= MB_HOLD_CAP) continue;
       const id = oaRand(8), base = {id, title:c.title, artist:f.artist, genre:MB_GENRE, kcmo:/\b(kc|kansas city|kcmo|kck)\b/i.test(c.title + ' ' + c.tags.join(' ')),
         enabled:canAir, duration:c.duration, bytes:0, key:null, addedAt:oaNow(), channel:c.platform === 'mixcloud' ? c.channel : c.uploader, rightsConfirmedAt:null,
