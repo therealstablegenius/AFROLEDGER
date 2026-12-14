@@ -1,0 +1,13 @@
+[Unit]
+Description=AfroLedger Daily for The Nucleus (Axiom0 + Ollama show writer)
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/home/pi/AFROLEDGER/nucleus
+EnvironmentFile=/home/pi/AFROLEDGER/nucleus/daily-show/.env
+ExecStart=/usr/bin/node daily-show/daily-show.mjs --upload
+Nice=10
+TimeoutStartSec=45min

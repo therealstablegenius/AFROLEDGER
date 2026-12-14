@@ -1,0 +1,25 @@
+{
+  "name": "afroledger-nucleus",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test test/*.mjs",
+    "check": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy",
+    "db:migrate": "wrangler d1 migrations apply afroledger-nucleus --remote",
+    "show": "node daily-show/daily-show.mjs"
+  },
+  "dependencies": {
+    "ethers": "6.17.0",
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  },
+  "overrides": {
+    "ethers": {
+      "ws": "8.23.1"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Write AfroLedger Daily every morning
+
+[Timer]
+OnCalendar=*-*-* 06:41:00
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target

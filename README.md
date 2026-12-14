@@ -58,6 +58,18 @@ The fixed-supply pilot reserves **1,300 AFK and 1,300 GDK** for founder and deve
   cliff schedules, then emits the Keccak-256 hash of the exact JSON bytes. The example
   uses synthetic addresses and amounts. It is not a ratified allocation or deployment input.
 
+## The Nucleus marketplace
+
+`nucleus/` holds The Nucleus, AfroLedger's non-custodial marketplace for goods and services, NFTs and digital assets, and token trading. It includes:
+
+- QR checkout through `NucleusCheckout`
+- agent spending limits, x402 pay-per-call and an MCP server
+- a plain-English contract explainer
+- a role-based admin console at `/admin`
+- the Axiom0 + Ollama daily show
+
+It is a separate Cloudflare Worker from `onboarding/`. See [nucleus/README.md](nucleus/README.md) and [docs/NUCLEUS.md](docs/NUCLEUS.md).
+
 ## Verify and rehearse
 
 ```sh

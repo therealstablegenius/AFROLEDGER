@@ -1,0 +1,60 @@
+# The Nucleus: AfroLedger's marketplace for goods & services, NFTs / digital assets and token trading.
+# Separate Worker. It does not share code or databases with onboarding/ (join.afroledger.org).
+# NOT DEPLOYED. Create the D1 database, paste its id below, set secrets, then `npm run deploy`.
+name = "afroledger-nucleus"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-13"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+[vars]
+PUBLIC_ORIGIN = "https://nucleus.afroledger.org"
+# eip155:84532 = Base Sepolia (test koins). Switch to eip155:8453 only after the mainnet release gates close.
+NETWORK = "eip155:84532"
+CHAIN_ID = "84532"
+BASE_RPC_URL = "https://sepolia.base.org"
+# Fill in after deployment. Empty = shown as "not deployed" everywhere; nothing is invented.
+AFK_ADDRESS = ""
+GDK_ADDRESS = ""
+NUCLEUS_CHECKOUT = ""
+TREASURY_ADDRESSES = ""
+# x402: where paid API calls settle, and which facilitator verifies/settles them.
+X402_PAY_TO = ""
+X402_FACILITATOR_URL = "https://x402.org/facilitator"
+X402_PRICE_ATOMIC = "1000"   # 0.001 USDC (6 decimals) per call: sub-cent machine payments.
+LIVE_TRADING = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "afroledger-nucleus"
+database_id = "REPLACE_WITH_D1_ID"
+migrations_dir = "migrations"
+
+[[durable_objects.bindings]]
+name = "FEED"
+class_name = "NucleusFeed"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["NucleusFeed"]
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "812414"
+simple = { limit = 30, period = 60 }
+
+# Signed-in admin actions (moderation queues, bulk actions). Sign-in itself uses LIMITER.
+[[ratelimits]]
+name = "ADMIN_LIMITER"
+namespace_id = "812415"
+simple = { limit = 120, period = 60 }
+
+[[routes]]
+pattern = "nucleus.afroledger.org"
+custom_domain = true
+
+# Hourly: expire intents, clear nonces, index NucleusCheckout receipts.
+[triggers]
+crons = ["23 * * * *"]
+# Secrets (never commit): wrangler secret put STEWARD_TOKEN
