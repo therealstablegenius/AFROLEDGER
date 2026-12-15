@@ -17,7 +17,7 @@ h1{font-size:clamp(34px,6vw,64px);line-height:1.04;letter-spacing:-1.5px;margin:
 .door button{width:100%;margin-top:8px}
 nav{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 12px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
 button{background:var(--gold);color:#13201a;border:0;border-radius:9px;font-weight:750;padding:10px 14px;cursor:pointer;font:inherit;font-size:14px;font-weight:750}
-nav button,.secondary{background:transparent;color:var(--white);border:1px solid var(--line)}nav button[aria-current=true]{background:var(--gold);color:#13201a}
+nav a{align-self:center;color:var(--gold);padding:8px}nav button,.secondary{background:transparent;color:var(--white);border:1px solid var(--line)}nav button[aria-current=true]{background:var(--gold);color:#13201a}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.8px;border:1px solid #7e6d40;color:var(--gold);border-radius:30px;padding:2px 9px;margin:2px 4px 2px 0}
@@ -40,7 +40,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 <div class="door"><h3>Merchant</h3><p>List goods, services, NFTs and digital assets.</p><button data-go="digital">Enter as merchant</button></div>
 <div class="door"><h3>Steward</h3><p>Approve listings, review the daily show. Full controls are in the <a href="/admin">admin console</a>.</p><button data-go="steward">Enter as steward</button></div>
 </div>
-<nav aria-label="Sections"><button data-tab="shop" aria-current="true">Goods &amp; services</button><button data-tab="digital">NFTs &amp; digital</button><button data-tab="trade">Token trading</button><button data-tab="machine">Agents &amp; machine</button><button data-tab="assets">AI asset layers</button><button data-tab="trust">Reserves &amp; receipts</button><button data-tab="show">Daily show</button><button data-tab="steward">Steward</button></nav>
+<nav aria-label="Sections"><a href="/marketplace/">Genesis marketplace</a><button data-tab="shop" aria-current="true">Goods &amp; services</button><button data-tab="digital">NFTs &amp; digital</button><button data-tab="trade">Token trading</button><button data-tab="machine">Agents &amp; machine</button><button data-tab="assets">AI asset layers</button><button data-tab="trust">Reserves &amp; receipts</button><button data-tab="show">Daily show</button><button data-tab="steward">Steward</button></nav>
 
 <section data-panel="shop"><h2>Founding merchants</h2><div class="grid" id="merchants"></div>
 <h2 style="margin-top:28px">QR checkout</h2><div class="row"><div class="card"><form id="payform">

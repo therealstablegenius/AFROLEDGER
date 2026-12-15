@@ -5,6 +5,7 @@ name = "afroledger-nucleus"
 main = "src/worker.mjs"
 compatibility_date = "2026-12-13"
 compatibility_flags = ["nodejs_compat"]
+keep_vars = true
 workers_dev = false
 preview_urls = false
 
@@ -67,3 +68,16 @@ binding = "AI"
 crons = []
 # Optional ops alerts to a webhook you own (Discord/Slack): wrangler secret put OPS_WEBHOOK_URL
 # Secrets (never commit): wrangler secret put STEWARD_TOKEN
+
+[assets]
+directory = "public"
+binding = "MARKETPLACE_ASSETS"
+run_worker_first = ["/marketplace/v1/*", "/marketplace/ws"]
+
+[[durable_objects.bindings]]
+name = "MASTER_VENUE"
+class_name = "MasterVenue"
+
+[[migrations]]
+tag = "v2-master-venue"
+new_sqlite_classes = ["MasterVenue"]

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AFROLEDGER Marketplace</title>
+<meta name="theme-color" content="#0d1410">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root {
+    --bg: #0d1410; --panel: #141d17; --line: #24302a; --text: #ece7da; --muted: #9aa69d;
+    --gold: #e0b43c; --green: #2fa36b; --red: #d2493f; --radius: 10px;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 2; }
+  .brand { font-weight: 800; letter-spacing: .08em; }
+  .brand span { color: var(--gold); }
+  .stripe { height: 4px; background: linear-gradient(90deg, var(--gold) 0 33%, var(--green) 33% 66%, var(--red) 66%); }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+  nav button, .btn { background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; font: inherit; font-size: 14px; }
+  nav button.on { background: var(--gold); color: #1a1406; border-color: var(--gold); font-weight: 700; }
+  .btn.primary { background: var(--gold); color: #1a1406; border-color: var(--gold); font-weight: 700; }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 60px; }
+  section { display: none; } section.on { display: block; }
+  h1 { font-size: 28px; margin: 0 0 6px; } h2 { font-size: 18px; margin: 22px 0 10px; }
+  p.lead { color: var(--muted); margin: 0 0 18px; max-width: 70ch; line-height: 1.5; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; } .muted { color: var(--muted); font-size: 13px; }
+  .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 4px; }
+  .pill.listed { color: var(--green); border-color: var(--green); } .pill.gated { color: var(--red); border-color: var(--red); } .pill.planned, .pill.pending-integration, .pill.integrated-test { color: var(--gold); border-color: var(--gold); }
+  .banner { display: none; background: #2a2110; border-bottom: 1px solid var(--gold); color: #f3e2ae; padding: 12px 20px; font-size: 14px; line-height: 1.5; }
+  .banner.on { display: block; }
+  .honesty { color: var(--gold); font-size: 12.5px; }
+  .pill.state-open { color: var(--green); border-color: var(--green); }
+  .pill.state-claimed, .pill.state-submitted { color: var(--gold); border-color: var(--gold); }
+  .pill.state-verified, .pill.state-reward-recorded { color: #7fd4a8; border-color: #7fd4a8; }
+  .pill.state-rejected, .pill.state-cancelled { color: var(--red); border-color: var(--red); }
+  .ledger { font-size: 13px; margin: 6px 0 0; }
+  .ledger-committed { color: #7fd4a8; }
+  .ledger-pending { color: var(--gold); }
+  .ledger-revoked { color: var(--red); }
+  .filters { display: flex; gap: 4px; flex-wrap: wrap; margin: 0 0 14px; }
+  .filters button.on { background: var(--gold); color: #1a1406; border-color: var(--gold); font-weight: 700; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .reward { font-weight: 700; color: var(--gold); }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; } .col { flex: 1 1 340px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+  td, th { padding: 4px 8px; text-align: right; } th { color: var(--muted); font-weight: 500; }
+  td.bid { color: var(--green); } td.ask { color: var(--red); }
+  input, select { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; width: 100%; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+  pre { background: #0a100c; border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow: auto; font-size: 12.5px; }
+  .status { font-size: 13px; color: var(--muted); }
+  .tape div { display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; }
+</style>
+<script src="config.js"></script>
+
+</head>
+<body>
+<div class="stripe"></div>
+<header>
+  <a class="brand" href="/">The Nucleus</a>
+  <nav id="nav">
+    <button data-tab="shop" class="on">Shop</button>
+    <button data-tab="creators">Creators</button>
+    <button data-tab="deeds">Deed board</button>
+    <button data-tab="nearby">Koins near me</button>
+    <button data-tab="exchange">Exchange</button>
+    <button data-tab="ai">AI economy</button>
+    <button data-tab="agents">Agents</button>
+    <button data-tab="reserves">Reserves</button>
+  </nav>
+  <button class="btn" id="connect">Connect wallet</button>
+</header>
+<div class="banner on" id="genesis-banner" role="status">Genesis rehearsal · AFK and GDK are practice koins with no monetary value.</div>
+
+<main>
+  <section id="shop" class="on">
+    <h1>Shop the community</h1>
+    <p class="lead">Goods and services from Black-owned businesses. Your payment sits in escrow until you confirm delivery — the seller gets paid automatically if you don't dispute within the window. Prices show in dollars and test koins side by side.</p>
+    <div class="card" style="max-width:640px;margin-bottom:16px">
+      <h3>Dual pricing — dollars + test koins</h3>
+      <div class="row">
+        <div class="col"><label>Price (USD)</label><input id="dual-usd" type="number" value="12.50" min="0" step="0.01"></div>
+        <div class="col"><label>Koin</label><select id="dual-koin"><option>AFK</option><option>GDK</option></select></div>
+      </div>
+      <p><button class="btn" id="dual-check">Show dual price</button></p>
+      <div id="dual-out" class="status">—</div>
+      <p class="honesty">Test koins are practice koins with no monetary value. The conversion is an operator display rate for rehearsal pricing — not a market price.</p>
+    </div>
+    <div class="grid" id="goods"></div>
+  </section>
+
+  <section id="creators">
+    <h1>Creators</h1>
+    <p class="lead">Art, music, records and collectibles. Creator royalties are paid on every resale, automatically.</p>
+    <div class="grid" id="nfts"></div>
+  </section>
+
+  <section id="deeds">
+    <h1>Deed board — earn by serving</h1>
+    <p class="lead">Organizations post deed opportunities; members claim and complete them; a human reviewer verifies the work. No reward is recorded before human review, and nobody can verify their own deed. Rewards are test koins — practice koins with no monetary value, not redeemable, not a promise of any live amount.</p>
+    <div class="filters" id="deed-filters">
+      <button class="btn on" data-category="">All categories</button>
+      <button class="btn" data-category="archive-preservation">Archive preservation</button>
+      <button class="btn" data-category="youth-mentoring">Youth mentoring</button>
+      <button class="btn" data-category="elder-support">Elder support</button>
+      <button class="btn" data-category="neighborhood-service">Neighborhood service</button>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>Your wallet identity</h3>
+      <p class="muted">Deed actions are authorized by your wallet signature. Signing is free and moves no koins — it only proves the action is yours. We will never ask for your seed phrase or private key; anyone who does is scamming you.</p>
+      <p><button class="btn primary" id="deed-connect">Connect wallet</button> <span class="muted" id="deed-wallet-label">No wallet connected yet.</span></p>
+      <div class="row">
+        <div class="col"><label>Your name (private — never shown publicly)</label><input id="deed-name" placeholder="optional"></div>
+        <div class="col"><label>Evidence note when submitting (private — never shown publicly)</label><input id="deed-evidence" placeholder="What was done, for the human reviewer"></div>
+      </div>
+      <p class="honesty" id="deed-auth-mode"></p>
+      <details hidden>
+        <summary class="muted">Rehearsal only — operator API key (training before wallets are set up)</summary>
+        <p class="muted">Training path only. When the marketplace requires wallet signatures, an API key cannot authorize deed actions.</p>
+        <div class="row">
+          <div class="col"><label><input type="checkbox" id="deed-rehearsal" style="width:auto"> Use rehearsal API key instead of wallet signature</label></div>
+          <div class="col"><label>Operator API key</label><input id="deed-key" placeholder="X-API-KEY"></div>
+          <div class="col"><label>Wallet address for rehearsal claim/submit (0x…)</label><input id="deed-wallet" placeholder="0x…"></div>
+        </div>
+      </details>
+      <div class="status" id="deed-status"></div>
+    </div>
+    <div class="grid" id="deed-list"></div>
+    <h2>Post a deed (organizations)</h2>
+    <div class="card" style="max-width:640px">
+      <label>Title</label><input id="post-title" placeholder="e.g. Mentor Saturday youth session">
+      <label>Description (optional)</label><input id="post-description" placeholder="What the member will do">
+      <label>Organization name (private — never shown publicly)</label><input id="post-org" placeholder="optional">
+      <div class="row">
+        <div class="col"><label>Category</label><select id="post-category">
+          <option value="archive-preservation">Archive preservation</option>
+          <option value="youth-mentoring">Youth mentoring</option>
+          <option value="elder-support">Elder support</option>
+          <option value="neighborhood-service">Neighborhood service</option>
+        </select></div>
+        <div class="col"><label>Reward koin</label><select id="post-koin"><option>AFK</option><option>GDK</option></select></div>
+        <div class="col"><label>Reward (test koins)</label><input id="post-amount" type="number" min="0" step="any" value="10"></div>
+      </div>
+      <label>Location (optional)</label><input id="post-location" placeholder="Neighborhood or venue">
+      <p><button class="btn primary" id="post-deed">Post deed</button></p>
+      <p class="honesty">Reward amounts are operator-set practice amounts in test koins with no monetary value.</p>
+    </div>
+  </section>
+
+  <section id="nearby">
+    <h1>Koins accepted here</h1>
+    <p class="lead">Verified businesses and services that accept AFK/GDK test koins. When your phone hears a participating business's beacon, it shows up here — nearest first. Test koins are practice koins with no monetary value.</p>
+    <h2>Near you now</h2>
+    <div class="grid" id="nearby-list"><div class="card muted">No beacon sightings yet. Add a rehearsal sighting below, or browse verified acceptors.</div></div>
+    <div class="card" style="max-width:640px;margin-top:16px">
+      <h3>Rehearsal sighting</h3>
+      <p class="muted">Browsers can't scan for beacons yet, so during rehearsal you can simulate what your phone would hear: enter a beacon id and signal strength.</p>
+      <div class="row">
+        <div class="col"><label>Beacon id</label><input id="sight-beacon" placeholder="e.g. b-beatz-1"></div>
+        <div class="col"><label>Signal strength (RSSI dBm, closer to 0 = nearer)</label><input id="sight-rssi" type="number" value="-60" min="-100" max="-30"></div>
+      </div>
+      <p><button class="btn" id="sight-add">Add sighting</button> <button class="btn primary" id="sight-check">Check who is near</button></p>
+      <div class="status" id="sight-list"></div>
+    </div>
+    <h2>Verified acceptors</h2>
+    <div class="grid" id="acceptor-list"></div>
+  </section>
+
+  <section id="exchange">
+    <h1>Exchange</h1>
+    <p class="lead">Live order books over WebSocket. Simulate before you trade — see average price and slippage first.</p>
+    <div class="card" id="exchange-gated" style="display:none;margin-bottom:16px">
+      <h3>Exchange gated in genesis mode</h3>
+      <p class="muted">The genesis group rehearses with test koins in the Shop, Creators, and deed board. The Exchange opens only after independent audit and legal review (Gates 2 and 3). No trades can be placed from here during the rehearsal.</p>
+    </div>
+    <div class="row">
+      <div class="col card">
+        <label>Market</label><select id="mkt"></select>
+        <table><thead><tr><th>Bid size</th><th>Bid</th><th>Ask</th><th>Ask size</th></tr></thead><tbody id="book"></tbody></table>
+        <div class="status" id="mid"></div>
+      </div>
+      <div class="col card">
+        <h3>Order ticket</h3>
+        <div class="row">
+          <div class="col"><label>Side</label><select id="side"><option>buy</option><option>sell</option></select></div>
+          <div class="col"><label>Quantity</label><input id="qty" type="number" value="1" min="0" step="any"></div>
+        </div>
+        <p><button class="btn" id="sim" disabled>Simulate</button> <button class="btn primary" id="place" disabled>Place (API key)</button></p>
+        <label>API key (institutional accounts)</label><input id="apikey" placeholder="X-API-KEY">
+        <pre id="ticket">Simulation results show here.</pre>
+        <h3>Trades</h3><div class="tape" id="tape"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ai">
+    <h1>The AI economy, by layer</h1>
+    <p class="lead">No meme tokens. Every listing does a job: money agents settle with, compute they rent, models they query, proofs they verify, data they buy, frameworks they run on. Regulated assets stay gated until compliance is in place.</p>
+    <div id="verticals"></div>
+  </section>
+
+  <section id="agents">
+    <h1>Built for agents</h1>
+    <p class="lead">Agents don't fill out checkout forms. They discover the venue over MCP, pay per request with x402, and trade from smart accounts with hard spending limits.</p>
+    <div class="row">
+      <div class="col card"><h3>1 · Connect over MCP</h3><pre>{ "mcpServers": { "afroledger": {
+  "command": "node",
+  "args": ["services/src/mcp/server.js"],
+  "env": { "AFROLEDGER_API_URL": "https://nucleus.afroledger.org/marketplace",
+           "AGENT_PRIVATE_KEY": "0x…",
+           "X402_HOURLY_BUDGET": "1000000" } } } }</pre></div>
+      <div class="col card"><h3>2 · Pay per call (x402)</h3><pre>GET /v1/premium/ticks?symbol=TAO-USDC
+→ 402 Payment Required  { accepts: [{ scheme: "exact",
+    network: "base", maxAmountRequired: "1000", asset: USDC }] }
+GET … X-PAYMENT: &lt;signed EIP-3009 authorization&gt;
+→ 200 OK  X-PAYMENT-RESPONSE: { success, transaction }</pre></div>
+      <div class="col card"><h3>3 · Guardrails on-chain</h3><p class="muted">Each agent gets an AgentAccount session key: approved contracts only, approved counterparties only, a per-token hourly cap, an expiry, and a guardian freeze switch. Idle cash sweeps into yield automatically; a small hot balance stays ready for API calls.</p></div>
+      <div class="col card"><h3>4 · Know Your Agent</h3><p class="muted">Agents register in AgentRegistry with their code hash, DID and staked collateral. Every escrowed job updates their record; failed or fraudulent work gets slashed. Agents trade under their owner's KYC.</p></div>
+    </div>
+  </section>
+
+  <section id="reserves">
+    <h1>Proof of reserves</h1>
+    <p class="lead">Check that your custodial balance is included in the latest liabilities snapshot, and that reserves cover liabilities.</p>
+    <div class="card" style="max-width:640px">
+      <label>Your address</label><input id="poraddr" placeholder="0x…">
+      <p><button class="btn primary" id="porcheck">Check inclusion</button></p>
+      <pre id="porout">—</pre>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

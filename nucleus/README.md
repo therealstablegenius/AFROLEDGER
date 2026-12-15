@@ -38,3 +38,11 @@ STEWARD_TOKEN=pick-a-long-random-local-token
 X402_PAY_TO=0xYourTestTreasuryWallet
 PUBLIC_ORIGIN=http://127.0.0.1:8787
 ```
+
+### Genesis marketplace
+
+The Nucleus links to the uploaded marketplace storefront at `/marketplace/`. It reads approved Nucleus listings and serves its catalog, practice pricing, wallet-signing challenges, deed board and verified beacon directory under `/marketplace/v1/`. The Worker owns these routes. The SQLite-backed MasterVenue Durable Object saves deeds, reward records and consumed challenge state independently of the existing member database. Minting, order matching, FIX, local-chain replay, the daily show service and real-money settlement from the standalone package are outside this Worker.
+
+Set `DEED_REVIEWERS` to the comma-separated addresses of designated human reviewers before accepting verification requests. Optional `DEED_ORGS` limits which wallets may post. With no named reviewers the board accepts submissions but cannot approve a reward. Existing authorized Nucleus moderators can manage acceptors and beacons through the marketplace admin routes. Rewards are off-chain practice records. No marketplace contract address or token checkout is configured by this integration.
+
+From this directory run `npm ci`, `npm test`, and `npm run check`. Deploy this directory to the existing afroledger-nucleus Worker in its owning Cloudflare account with `npx wrangler deploy --keep-vars`. Its configuration adds the static assets and the v2-master-venue Durable Object migration. Verify the storefront and `/marketplace/v1/genesis` on the custom domain after rollout.

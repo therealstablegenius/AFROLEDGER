@@ -1,3 +1,5 @@
+import { masterApi } from './master/venue.mjs';
+export { MasterVenue } from './master/venue.mjs';
 // The Nucleus Worker: marketplace for goods & services, NFTs / digital assets and token trading.
 // Non-custodial by design. No private keys, no balances held, no orders executed on anyone's behalf.
 import { DurableObject } from 'cloudflare:workers';
@@ -118,6 +120,7 @@ export default {
       if (lim) { const { success } = await lim.limit({ key: req.headers.get('cf-connecting-ip') || 'anon' }); if (!success) return bad('slow down', 429); }
     }
     try {
+      if (p.startsWith('/marketplace/v1/') || p === '/marketplace/ws') return await masterApi(req, env);
       if (m === 'GET' && p === '/') return new Response(html(env), { headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss:; frame-ancestors 'none'" } });
       if (m === 'GET' && (p === '/admin' || p === '/admin/')) return new Response(adminHtml(env), { headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'content-security-policy': ADMIN_CSP } });
       if (m === 'GET' && (p === '/benchmark' || p === '/benchmark/')) return new Response(benchmarkHtml(), { headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public, max-age=300', 'content-security-policy': ADMIN_CSP } });

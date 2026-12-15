@@ -1,0 +1,72 @@
+{
+  "version": "2026-12-13",
+  "policy": "No speculative meme tokens. Every listing maps to a functional layer of the AI economy, a base monetary rail, a regulated RWA (gated), or a native AFROLEDGER commodity. Listing status: listed | gated (compliance class disabled until counsel signs off) | planned | pending-integration | integrated-test (wired in as a shop payment token with test tokens only — practice koins, no monetary value, no trading pair).",
+  "verticals": [
+    { "id": "money", "name": "Machine-Native Money / Sub-Second Settlement", "role": "High-speed settlement, gas abstraction, agent working capital and long-term treasury reserves" },
+    { "id": "compute", "name": "Decentralized Compute, GPU & Bandwidth", "role": "Tokenized GPU clusters, rendering, standardized compute contracts, residential bandwidth" },
+    { "id": "intelligence", "name": "Intelligence & Model Coordination / Inference Routing", "role": "Networks where open models compete, train and serve inference; pay-per-token routing" },
+    { "id": "verifiable", "name": "Verifiable & Private Inference", "role": "zkML and encrypted/blind computing proving AI outputs weren't tampered with" },
+    { "id": "data", "name": "Data Networks, Oracles & Sovereign IP", "role": "Tokenized datasets, live feeds, user-owned Data DAOs, provenance licensing, storage" },
+    { "id": "agents", "name": "Agent Frameworks, Launchpads & Agent Labor", "role": "Deploying, funding and coordinating autonomous agents; sub-task bounties; leased agent capacity" },
+    { "id": "rwa", "name": "Tokenized TradFi (RWAs)", "role": "24/7 tokenized Treasuries, equities, ETFs, private credit — accredited/institutional, jurisdiction-gated" },
+    { "id": "derivatives", "name": "Perpetuals, Options & Prediction Markets", "role": "Hedging and price discovery — routed to licensed venues; gated" },
+    { "id": "native", "name": "AFROLEDGER Native Commodities", "role": "GPU-hour vouchers, model-royalty streams, audited agent leases, goods & services, creator NFTs" }
+  ],
+  "assets": [
+    { "symbol": "USDC", "name": "USD Coin", "vertical": "money", "use": "x402 micro-payments via gasless EIP-3009 transferWithAuthorization; default quote currency", "complianceClass": "CRYPTO", "status": "listed", "x402": true },
+    { "symbol": "PYUSD", "name": "PayPal USD", "vertical": "money", "use": "Regulated stablecoin settlement", "complianceClass": "CRYPTO", "status": "listed", "x402": false },
+    { "symbol": "USDe", "name": "Ethena USDe", "vertical": "money", "use": "Yield-bearing agent treasury (synthetic dollar — disclose risk)", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "BTC", "name": "Bitcoin (native / wrapped)", "vertical": "money", "use": "Machine-native reserve collateral, long-term treasury", "complianceClass": "CRYPTO", "status": "listed" },
+
+    { "symbol": "RENDER", "name": "Render", "vertical": "compute", "use": "GPU rendering & inference capacity", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "AKT", "name": "Akash", "vertical": "compute", "use": "Decentralized cloud / GPU leasing", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "IO", "name": "io.net", "vertical": "compute", "use": "Aggregated GPU clusters", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "GENSYN", "name": "Gensyn", "vertical": "compute", "use": "Verifiable ML training execution", "complianceClass": "CRYPTO", "status": "planned", "note": "list when a liquid token exists" },
+    { "symbol": "GRASS", "name": "Grass", "vertical": "compute", "use": "Residential bandwidth / live web-crawling", "complianceClass": "CRYPTO", "status": "listed" },
+
+    { "symbol": "TAO", "name": "Bittensor", "vertical": "intelligence", "use": "Model coordination; subnet Alpha tokens for specialized inference", "complianceClass": "CRYPTO", "status": "listed", "subAssets": "subnet-alpha" },
+    { "symbol": "NEAR", "name": "NEAR Protocol", "vertical": "intelligence", "use": "AI-agent chain; wrapped into unified inference credits", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "ICP", "name": "Internet Computer", "vertical": "intelligence", "use": "On-chain model hosting / serving", "complianceClass": "CRYPTO", "status": "listed" },
+
+    { "symbol": "VVV", "name": "Venice", "vertical": "verifiable", "use": "Private inference access", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "NIL", "name": "Nillion", "vertical": "verifiable", "use": "Blind computation over secret data", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "ARCIUM", "name": "Arcium", "vertical": "verifiable", "use": "Encrypted compute (MPC)", "complianceClass": "CRYPTO", "status": "planned" },
+    { "symbol": "EIGENAI", "name": "EigenAI / OpenGradient", "vertical": "verifiable", "use": "Verifiable inference via restaking / zkML", "complianceClass": "CRYPTO", "status": "planned" },
+
+    { "symbol": "VANA", "name": "Vana", "vertical": "data", "use": "User-owned Data DAOs; DataDAO tokens", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "FIL", "name": "Filecoin", "vertical": "data", "use": "Dataset & weights storage", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "WAL", "name": "Walrus", "vertical": "data", "use": "Blob storage for datasets/model artifacts", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "LINK", "name": "Chainlink", "vertical": "data", "use": "Oracle feeds; CCIP cross-chain messaging for bridging", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "PYTH", "name": "Pyth Network", "vertical": "data", "use": "Low-latency price feeds (live ticks)", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "DATA", "name": "Data Network", "vertical": "data", "use": "Real-time data streams", "complianceClass": "CRYPTO", "status": "planned" },
+
+    { "symbol": "VIRTUAL", "name": "Virtuals Protocol", "vertical": "agents", "use": "Agent launchpad / tokenized agents", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "FET", "name": "Artificial Superintelligence Alliance (FET/ASI)", "vertical": "agents", "use": "Agent framework & coordination", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "OLAS", "name": "Olas", "vertical": "agents", "use": "Autonomous agent services; sub-task bounties", "complianceClass": "CRYPTO", "status": "listed" },
+    { "symbol": "ELIZAOS", "name": "elizaOS", "vertical": "agents", "use": "Open agent framework", "complianceClass": "CRYPTO", "status": "planned" },
+
+    { "symbol": "T-BILL", "name": "Tokenized U.S. Treasuries (e.g. BUIDL, OUSG, USDY, BENJI)", "vertical": "rwa", "use": "On-chain cash management; agent treasury yield", "complianceClass": "RWA_SECURITY", "status": "gated", "note": "Issuer whitelists + accreditation; offer only via issuer/transfer-agent rails" },
+    { "symbol": "xEQUITY", "name": "Tokenized equities & ETFs", "vertical": "rwa", "use": "24/7 exposure to stocks/ETFs", "complianceClass": "RWA_SECURITY", "status": "gated", "note": "Requires broker-dealer / ATS partner" },
+    { "symbol": "PCREDIT", "name": "Tokenized private credit", "vertical": "rwa", "use": "Yield for institutional treasuries", "complianceClass": "RWA_SECURITY", "status": "gated" },
+    { "symbol": "PERP", "name": "Perpetual futures", "vertical": "derivatives", "use": "Hedging (incl. compute-cost hedges)", "complianceClass": "DERIVATIVE", "status": "gated", "note": "Route to licensed venue; CFTC/MiCA rules" },
+    { "symbol": "OPT", "name": "Options", "vertical": "derivatives", "use": "Hedging, structured exposure", "complianceClass": "DERIVATIVE", "status": "gated" },
+    { "symbol": "PRED", "name": "Prediction markets", "vertical": "derivatives", "use": "Event contracts", "complianceClass": "PREDICTION", "status": "gated", "note": "Event contracts are CFTC-regulated in the US" },
+
+    { "symbol": "GPUH-H100", "name": "H100 GPU-hour voucher (spot/forward)", "vertical": "native", "use": "1 unit = 1 GPU-hour; hedge compute costs on-chain", "complianceClass": "COMPUTE", "status": "listed", "contract": "GpuHourVoucher" },
+    { "symbol": "GPUH-B200", "name": "B200 GPU-hour voucher (spot/forward)", "vertical": "native", "use": "1 unit = 1 GPU-hour", "complianceClass": "COMPUTE", "status": "listed", "contract": "GpuHourVoucher" },
+    { "symbol": "ROYALTY", "name": "Model royalty streams", "vertical": "native", "use": "Per-query micro-royalties to fine-tuners and dataset contributors", "complianceClass": "COMPUTE", "status": "listed", "contract": "ModelRoyaltyRouter" },
+    { "symbol": "AGENT-LEASE", "name": "Audited agent capacity (service NFTs)", "vertical": "native", "use": "Lease verified trading/research/coding agents with on-chain track records", "complianceClass": "COMPUTE", "status": "listed", "contract": "AfroMarket + AgentRegistry" },
+    { "symbol": "GOODS", "name": "Goods & services", "vertical": "native", "use": "Black-owned businesses sell products and services with buyer-protected escrow", "complianceClass": "GOODS_SERVICES", "status": "listed", "contract": "AfroMarket" },
+    { "symbol": "CREATOR-NFT", "name": "Creator NFTs (art, music, records, collectibles)", "vertical": "native", "use": "Primary/secondary sales with enforced royalties", "complianceClass": "NFT", "status": "listed", "contract": "AfroMarket" },
+    { "symbol": "AFK", "name": "AFROKOIN", "vertical": "native", "use": "AFROLEDGER community currency — shop payment token (AfroMarket allowlist) and deed-board reward koin; integrated with test tokens for the genesis rehearsal", "complianceClass": "CRYPTO", "status": "integrated-test", "paymentToken": true, "testToken": true, "fixedSupply": 100000, "contract": "AfroMarket payment-token allowlist", "note": "Test tokens are practice koins with no monetary value, not redeemable, not a promise of any live amount or price. No trading pair; exchange stays gated behind audit + legal review." },
+    { "symbol": "GDK", "name": "GOD KOIN", "vertical": "native", "use": "Treasury koin — shop payment token (AfroMarket allowlist); integrated with test tokens for the genesis rehearsal. The GDK v1.2 contracts are not modified by this marketplace.", "complianceClass": "CRYPTO", "status": "integrated-test", "paymentToken": true, "testToken": true, "fixedSupply": 100000, "contract": "AfroMarket payment-token allowlist", "note": "Test tokens are practice koins with no monetary value, not redeemable, not a promise of any live amount or price. No trading pair; exchange stays gated behind audit + legal review." }
+  ],
+  "markets": [
+    { "symbol": "RENDER-USDC", "base": "RENDER", "quote": "USDC", "tick": "0.0001", "lot": "0.01" },
+    { "symbol": "AKT-USDC", "base": "AKT", "quote": "USDC", "tick": "0.0001", "lot": "0.01" },
+    { "symbol": "TAO-USDC", "base": "TAO", "quote": "USDC", "tick": "0.01", "lot": "0.001" },
+    { "symbol": "FET-USDC", "base": "FET", "quote": "USDC", "tick": "0.0001", "lot": "0.1" },
+    { "symbol": "BTC-USDC", "base": "BTC", "quote": "USDC", "tick": "0.5", "lot": "0.00001" },
+    { "symbol": "GPUH-H100-USDC", "base": "GPUH-H100", "quote": "USDC", "tick": "0.001", "lot": "1" }
+  ]
+}
