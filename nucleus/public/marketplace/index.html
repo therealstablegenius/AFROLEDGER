@@ -4,13 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AFROLEDGER Marketplace · Deed board, Shop and Creators</title>
-<meta name="theme-color" content="#0d1410">
+<meta name="theme-color" content="#15100a">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
+  @font-face{font-family:'Noto Serif';font-weight:700;font-display:swap;src:url(/fonts/NotoSerif-Bold.woff2) format('woff2')}
+  @font-face{font-family:'Noto Sans';font-weight:400;font-display:swap;src:url(/fonts/NotoSans-Regular.woff2) format('woff2')}
+  @font-face{font-family:'Noto Sans';font-weight:700;font-display:swap;src:url(/fonts/NotoSans-Bold.woff2) format('woff2')}
   :root {
-    --bg: #0d1410; --panel: #141d17; --line: #24302a; --text: #ece7da; --muted: #9aa69d;
-    --gold: #e0b43c; --green: #2fa36b; --red: #d2493f; --radius: 10px;
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bg: #f7f1e5; --panel: #fffaf0; --line: #d8c49b; --text: #21180d; --muted: #5b5348;
+    --gold: #8a5a12; --green: #1f6b45; --red: #8a2f17; --radius: 12px;
+    font-family: 'Noto Sans', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); }
@@ -56,6 +59,24 @@
   pre { background: #0a100c; border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow: auto; font-size: 12.5px; }
   .status { font-size: 13px; color: var(--muted); }
   .tape div { display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; }
+  /* Blueprint palette overrides */
+  header { background: #15100a; border-bottom: 0; }
+  header .brand { color: #e8b84b; font-family: 'Noto Serif', Georgia, serif; letter-spacing: .02em; font-size: 18px; }
+  header nav button { color: #f7ecd4; border-color: #5a4422; }
+  header nav button.on { background: #e8b84b; color: #15100a; border-color: #e8b84b; }
+  .stripe { background: #b37a18; height: 3px; }
+  h1, h2 { font-family: 'Noto Serif', Georgia, serif; color: #21180d; }
+  h1 { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.12; }
+  .card { border-width: 1.5px; } .card h3 { color: #8a5a12; }
+  .btn.primary, .filters button.on { background: #21180d; color: #f7ecd4; border-color: #21180d; }
+  .banner { background: #f1e6d2; border-bottom: 0; border-left: 4px solid #b37a18; color: #21180d; }
+  .honesty { color: #8a5a12; }
+  input, select, textarea { background: #fff; color: #21180d; border: 1.5px solid #d8c49b; }
+  pre { background: #fffaf0; color: #21180d; }
+  .pill.state-verified, .pill.state-reward-recorded, .ledger-committed { color: #1f6b45; border-color: #1f6b45; }
+  a { color: #8a5a12; }
+  header .btn { color: #f7ecd4; border-color: #5a4422; }
+  header .btn.primary { background: #e8b84b; color: #15100a; border-color: #e8b84b; }
 </style>
 <script src="config.js"></script>
 
