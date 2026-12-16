@@ -38,6 +38,7 @@ export function assets(env = {}) {
 // Founding acceptors: the seven from the original Spending Economy concept, merged with the blueprint (page 05).
 // The blueprint's five "first invite" businesses are street 1; the other two are street 2.
 // None is presented as accepting koins until each has agreed in writing and terms are set.
+const CATEGORY = {'rice-powersports': 'Powersports', 'exotic-bath': 'Bath & body', 'nonstop-beatz': 'Entertainment', 'ionna-photography': 'Creative services', 'hidden-hands': 'Live events', 'afro-bunny-racing': 'Motorsports', 'mainstream-masses': 'Media'};
 export const MERCHANTS = [
   { slug: 'rice-powersports', name: 'Rice PowerSports', offers: 'Powersports goods and service', accepts: ['AFK', 'GDK'], street: 1, firstInvite: true },
   { slug: 'exotic-bath', name: 'Exotic Bath Company', offers: 'Bath and body goods', accepts: ['AFK', 'GDK'], street: 1, firstInvite: true },
@@ -46,7 +47,7 @@ export const MERCHANTS = [
   { slug: 'hidden-hands', name: 'Hidden Hands', offers: 'Events and live sales', accepts: ['GDK', 'AFK'], street: 1, firstInvite: true },
   { slug: 'afro-bunny-racing', name: 'Afro Bunny Racing', offers: 'Racing, events', accepts: ['GDK', 'AFK'], street: 2, firstInvite: false },
   { slug: 'mainstream-masses', name: 'Mainstream and the Masses Media', offers: 'Media, production', accepts: ['GDK', 'AFK'], street: 2, firstInvite: false },
-].map(m => ({ ...m, status: 'proposed-terms-pending', acceptingKoins: false, note: 'Founding acceptor, terms pending. Not accepting koins until a written agreement and terms are set.', sealed: false }));
+].map(m => ({ ...m, image: `/merchants/${m.slug}.webp`, category: CATEGORY[m.slug], status: 'proposed-terms-pending', acceptingKoins: false, note: 'Founding acceptor, terms pending. Not accepting koins until a written agreement and terms are set.', sealed: false }));
 
 export const DEED_CATEGORIES = [
   { id: 1, key: 'archive', name: 'Archive', note: 'Preserving family, neighborhood and cultural records.' },

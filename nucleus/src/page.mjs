@@ -83,6 +83,20 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 .boundary{background:#21180d;border-left:4px solid #b37a18;border-radius:4px;padding:14px 18px;color:var(--on-dark);margin:14px 0}
 .doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0}.door button{width:100%;margin-top:8px}
 .path{grid-template-columns:repeat(2,1fr)}@media(max-width:860px){.path{grid-template-columns:1fr}}
+.mlead{max-width:46em;margin:0 0 20px;color:var(--muted)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+.merchant{background:var(--paper);border:1px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(33,24,13,.06),0 8px 24px rgba(33,24,13,.06);transition:transform .2s,box-shadow .2s}
+.merchant:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(33,24,13,.08),0 14px 32px rgba(33,24,13,.12)}
+.mimg{position:relative;aspect-ratio:4/3;background:#21180d;overflow:hidden}.mimg img{width:100%;height:100%;object-fit:cover;display:block}
+.mimg::after{content:'';position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(21,16,10,.55))}
+.mcat{position:absolute;left:14px;bottom:12px;z-index:1;color:#f7ecd4;font-size:11.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+.mfirst{position:absolute;right:12px;top:12px;z-index:1;background:#e8b84b;color:#15100a;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:4px 10px;border-radius:20px}
+.mbody{padding:18px 20px 18px;display:flex;flex-direction:column;flex:1}
+.mbody h3{font-family:'Noto Serif',Georgia,serif;font-size:21px;line-height:1.25;color:var(--ink);margin:0 0 4px}
+.tools-main .moff{color:var(--muted);font-size:15px;margin:0 0 16px}
+.mfoot{margin-top:auto;padding-top:14px;border-top:1px solid #eadfca;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+.macc{color:var(--muted)}.macc b{color:var(--brown)}
+.mstat{color:#8a5a12;font-weight:700;font-size:12px;white-space:nowrap}.mstat::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#d29a2e;margin-right:6px;vertical-align:1px}
 .tools-main section h2{font-size:28px;margin-top:18px}
 .tools-main p{color:var(--muted)}.tools-main .card p{color:var(--ink)}
 </style><script defer src="/app.js"></script></head><body>
@@ -174,7 +188,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 </div>
 <nav aria-label="Sections"><a href="/marketplace/">Genesis marketplace</a><a href="/marketplace/#deeds">Deed board</a><button data-tab="shop" aria-current="true">Goods &amp; services</button><button data-tab="digital">NFTs &amp; digital</button><button data-tab="trade">Token trading</button><button data-tab="machine">Agents &amp; machine</button><button data-tab="assets">AI asset layers</button><button data-tab="trust">Reserves &amp; receipts</button><button data-tab="show">Daily show</button><button data-tab="steward">Steward</button></nav>
 
-<section data-panel="shop"><h2>Founding merchants</h2><div class="grid" id="merchants"></div>
+<section data-panel="shop"><p class="eyebrow" style="margin:18px 0 6px">Where koins will be spent</p><h2>Founding merchants</h2><p class="mlead">Seven Kansas City businesses invited to accept AfroKoin and GodKoin. Each one starts taking koins only after a written agreement and terms are in place.</p><div class="mgrid" id="merchants"></div>
 <h2 style="margin-top:28px">QR checkout</h2><div class="row"><div class="card"><form id="payform">
 <label>Merchant<select name="merchant" id="paymerchant"></select></label>
 <label>Pay with<select name="token"><option>GDK</option><option>AFK</option></select></label>
@@ -238,7 +252,7 @@ async function signed(path,action,payload){if(!account)await $('#connect').oncli
 const msg='The Nucleus by AfroLedger\\nAction: '+action+'\\nOrigin: '+location.origin+'\\nChain ID: '+cid+'\\nNonce: '+nonce+'\\nPayload SHA-256: '+await sha(canon(payload))+'\\nThis signature does not move funds.';
 const signature=await ethereum.request({method:'personal_sign',params:[msg,account]});const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nonce,payload,signature})});return r.json()}
 (async()=>{
-const ms=await get('/api/merchants');$('#merchants').innerHTML=ms.map(m=>'<div class="card"><h3>'+e(m.name)+'</h3><p>'+e(m.offers)+'</p>'+m.accepts.map(a=>'<span class="pill">'+e(a)+'</span>').join('')+'<span class="pill">'+(m.street===1?'first street':'next street')+'</span>'+(m.firstInvite?'<span class="pill ok">first invite</span>':'')+'<span class="pill gate">terms pending</span><p><small>'+e(m.note||'')+'</small></p></div>').join('');
+const ms=await get('/api/merchants');$('#merchants').innerHTML=ms.map(m=>'<article class="merchant"><div class="mimg"><img src="'+e(m.image)+'" alt="'+e(m.name)+'" loading="lazy" width="960" height="720"><span class="mcat">'+e(m.category||'')+'</span>'+(m.firstInvite?'<span class="mfirst">First invite</span>':'')+'</div><div class="mbody"><h3>'+e(m.name)+'</h3><p class="moff">'+e(m.offers)+'</p><div class="mfoot"><span class="macc">Will accept '+m.accepts.map(a=>'<b>'+e(a)+'</b>').join(' · ')+'</span><span class="mstat">Terms pending</span></div></div></article>').join('');
 $('#paymerchant').innerHTML=ms.map(m=>'<option value="'+e(m.slug)+'">'+e(m.name)+'</option>').join('');
 const ds=await get('/api/deeds');$('#deeds').innerHTML+=ds.map(d=>'<option value="'+d.id+'">'+e(d.name)+'</option>').join('');
 const nat=await get('/api/native');$('#native').innerHTML=nat.map(n=>'<div class="card"><h3>'+e(n.name)+'</h3><p>'+e(n.contract)+' · '+e(n.standard)+'</p><span class="pill ok">'+e(n.status)+'</span>'+(n.note?'<p>'+e(n.note)+'</p>':'')+'</div>').join('');
