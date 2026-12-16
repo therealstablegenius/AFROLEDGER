@@ -15,7 +15,7 @@ export const ASSET_LAYERS = [
   ...L('Verifiable inference', [['VVV', 'Venice'], ['NIL', 'Nillion'], ['ARCIUM', 'Arcium'], ['EIGENAI', 'EigenAI', 'Network reference.'], ['OPENGRADIENT', 'OpenGradient']]),
   ...L('Data and oracles', [['GRASS', 'Grass'], ['VANA', 'Vana'], ['FIL', 'Filecoin'], ['WAL', 'Walrus'], ['DATA', 'Data token', 'Issuer identity to confirm before listing.'], ['LINK', 'Chainlink'], ['PYTH', 'Pyth']]),
   ...L('Agent frameworks', [['VIRTUAL', 'Virtuals Protocol'], ['FET', 'Artificial Superintelligence Alliance (FET/ASI)'], ['OLAS', 'Olas'], ['ELIZAOS', 'elizaOS']]),
-  ...L('Tokenized TradFi', [['RWA-UST', 'Tokenized U.S. Treasuries'], ['RWA-EQ', 'Tokenized equities'], ['RWA-ETF', 'Tokenized ETFs'], ['RWA-PC', 'Tokenized private credit'], ['PERP', 'Perpetual futures'], ['OPTION', 'Options'], ['PREDICT', 'Prediction markets']]),
+  // Derivatives, prediction markets and real-world-asset securities are outside the blueprint's hard boundary and are not listed.
 ];
 
 export function assets(env = {}) {
@@ -34,16 +34,15 @@ export function assets(env = {}) {
   });
 }
 
-// Seven founding acceptors from the Spending Economy concept. Terms pending until each signs.
+// Proposed founding circle (AFROLEDGER Master Marketplace Blueprint, page 05): natural candidates to invite first.
+// None is presented as accepting koins until each has agreed in writing and terms are set.
 export const MERCHANTS = [
+  { slug: 'rice-powersports', name: 'Rice PowerSports', offers: 'Powersports goods and service', accepts: ['AFK', 'GDK'], street: 1 },
+  { slug: 'exotic-bath', name: 'Exotic Bath Company', offers: 'Bath and body goods', accepts: ['AFK', 'GDK'], street: 1 },
   { slug: 'nonstop-beatz', name: 'Nonstop Beatz Entertainment', offers: 'DJ, events, music', accepts: ['GDK', 'AFK'], street: 1 },
   { slug: 'ionna-photography', name: 'Ionna Photography & Graphics', offers: 'Photo, design, print', accepts: ['GDK', 'AFK'], street: 1 },
-  { slug: 'rice-powersports', name: 'Rice PowerSports', offers: 'Powersports goods and service', accepts: ['AFK', 'GDK'], street: 2 },
-  { slug: 'afro-bunny-racing', name: 'Afro Bunny Racing', offers: 'Racing, events', accepts: ['GDK', 'AFK'], street: 2 },
-  { slug: 'exotic-bath', name: 'Exotic Bath Company', offers: 'Bath and body goods', accepts: ['AFK', 'GDK'], street: 2 },
-  { slug: 'mainstream-masses', name: 'Mainstream and the Masses Media', offers: 'Media, production', accepts: ['GDK', 'AFK'], street: 2 },
-  { slug: 'hidden-hands', name: 'Hidden Hands', offers: 'Services', accepts: ['GDK', 'AFK'], street: 2 },
-].map(m => ({ ...m, status: 'proposed-terms-pending', sealed: false }));
+  { slug: 'hidden-hands', name: 'Hidden Hands', offers: 'Events and live sales', accepts: ['GDK', 'AFK'], street: 1 },
+].map(m => ({ ...m, status: 'proposed-invite', acceptingKoins: false, note: 'Proposed founding circle, not a confirmed participant. Not accepting koins until a written agreement and terms are set.', sealed: false }));
 
 export const DEED_CATEGORIES = [
   { id: 1, key: 'archive', name: 'Archive', note: 'Preserving family, neighborhood and cultural records.' },

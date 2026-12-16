@@ -51,6 +51,7 @@ export const DEED_ACTIONS = [
   "verify",
   "reject",
   "record-reward",
+  "appeal",
 ];
 
 // The fields of each action that the signature binds. The server executes
@@ -70,16 +71,22 @@ export function deedDetails(action, body = {}) {
         // Normalized so 10, "10", and 10.0 hash identically on both sides.
         rewardAmount: String(Number(body.rewardAmount)),
         location: s(body.location),
+        evidenceRequired: s(body.evidenceRequired),
+        skill: s(body.skill),
+        when: s(body.when),
+        accessibility: s(body.accessibility),
+        reviewerName: s(body.reviewerName),
       };
     case "claim":
       return { memberName: s(body.memberName) };
     case "submit":
       return { evidenceNote: s(body.evidenceNote) };
     case "reject":
+    case "verify":
+    case "appeal":
       return { reason: s(body.reason) };
     case "release":
     case "cancel":
-    case "verify":
     case "record-reward":
       return {};
     default:

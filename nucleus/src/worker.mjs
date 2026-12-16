@@ -14,6 +14,7 @@ import { adminHtml, adminJs } from './admin-page.mjs';
 import { deployHtml, deployJs, deployKeccakJs } from './deploy-page.mjs';
 import { benchmarkHtml } from './benchmark-page.mjs';
 import { runSchedule } from './autopilot.mjs';
+import { blueprint, REHEARSAL_KINDS, AI_DOOR_CLOSED, TRADING_CLOSED } from './blueprint.mjs';
 import qrcode from 'qrcode-generator';
 
 export function qrSvg(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 4, scalable: true }); }
@@ -121,7 +122,7 @@ export default {
     }
     try {
       if (p.startsWith('/marketplace/v1/') || p === '/marketplace/ws') return await masterApi(req, env);
-      if (m === 'GET' && p === '/') return new Response(html(env), { headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss:; frame-ancestors 'none'" } });
+      if (m === 'GET' && p === '/') return new Response(html(env, blueprint(await getSettings(env))), { headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss:; frame-ancestors 'none'" } });
       if (m === 'GET' && (p === '/admin' || p === '/admin/')) return new Response(adminHtml(env), { headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'content-security-policy': ADMIN_CSP } });
       if (m === 'GET' && (p === '/benchmark' || p === '/benchmark/')) return new Response(benchmarkHtml(), { headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public, max-age=300', 'content-security-policy': ADMIN_CSP } });
       if (m === 'GET' && (p === '/deploy' || p === '/deploy/')) return new Response(deployHtml(), { headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'content-security-policy': ADMIN_CSP } });
@@ -130,8 +131,10 @@ export default {
       if (m === 'GET' && p === '/admin.js') return new Response(adminJs, { headers: { ...SEC, 'content-type': 'text/javascript;charset=utf-8', 'cache-control': 'no-store' } });
       if (p.startsWith('/api/admin/')) return await handleAdmin(req, env, url, { signed, body, broadcast, indexReceipts, autopilotDeps: autopilotDeps(env), origin: url.origin, ip: req.headers.get('cf-connecting-ip') || null });
       if (m === 'POST' && p === '/api/reports') return await handleReport(req, env, signed);
+      if (m === 'GET' && (p === '/blueprint' || p === '/blueprint/')) return Response.redirect(url.origin + '/blueprint.pdf', 302);
       if (m === 'GET' && p === '/app.js') return new Response(appJs, { headers: { ...SEC, 'content-type': 'text/javascript;charset=utf-8' } });
       if (m === 'GET' && p === '/api/health') { const st = await getSettings(env); const auto = st.site_notice ? null : (await env.DB.prepare("SELECT value FROM settings WHERE key='auto_notice'").first().catch(() => null))?.value; return json({ ok: true, network: env.NETWORK, liveTrading: env.LIVE_TRADING === 'true', mode: env.NETWORK === 'eip155:8453' ? 'mainnet' : 'test koins (Base Sepolia)', notice: st.site_notice || auto || null, listingsOpen: st.listings_paused !== '1', intentsOpen: st.intents_paused !== '1' }); }
+      if (m === 'GET' && p === '/api/blueprint') return json(blueprint(await getSettings(env)));
       if (m === 'GET' && p === '/api/merchants') { const ov = await merchantOverrides(env); return json(MERCHANTS.map(x => ({ ...x, checkout: ov[x.slug]?.status || 'active' }))); }
       if (m === 'GET' && p === '/api/assets') return json(assets(env).filter(a => !url.searchParams.get('layer') || a.layer === url.searchParams.get('layer')));
       if (m === 'GET' && p === '/api/native') return json(NATIVE_LISTINGS);
@@ -156,7 +159,7 @@ export default {
           await caches.default.put(cacheKey, res.clone()); return res;
         } catch (e) { return bad(e.message); }
       }
-      if (m === 'GET' && p === '/api/swap') return json(swapLink(env, Object.fromEntries(url.searchParams)));
+      if (m === 'GET' && p === '/api/swap') return json({ ready: false, gated: true, reason: TRADING_CLOSED });
       if (m === 'GET' && p === '/api/reserves') return json(await reserves(env));
       if (m === 'GET' && p === '/api/x402') return json(paymentRequired(env, url.origin + '/api/x402/market', 'The Nucleus machine market snapshot'));
       if (m === 'GET' && p === '/api/x402/market') return withPayment(req, env, 'The Nucleus machine market snapshot', async () => ({ at: new Date().toISOString(), assets: assets(env), native: NATIVE_LISTINGS, listings: await listings(env), intents: await intents(env) }), {
@@ -164,7 +167,7 @@ export default {
       });
       if (m === 'POST' && p === '/mcp') {
         const msg = await body(req); if (!msg) return json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
-        const ctx = { env, origin: url.origin, explain: a => explainContract({ address: a, network: env.NETWORK, rpc: (mm, pp) => rpc(env, mm, pp) }), intents: () => intents(env), listings: k => listings(env, k) };
+        const ctx = { env, origin: url.origin, settings: await getSettings(env), explain: a => explainContract({ address: a, network: env.NETWORK, rpc: (mm, pp) => rpc(env, mm, pp) }), intents: () => intents(env), listings: k => listings(env, k) };
         const out = Array.isArray(msg) ? (await Promise.all(msg.map(x => handleMcp(x, ctx)))).filter(Boolean) : await handleMcp(msg, ctx);
         return out == null || (Array.isArray(out) && !out.length) ? new Response(null, { status: 202 }) : json(out);
       }
@@ -179,6 +182,8 @@ export default {
       if (m === 'POST' && p === '/api/listings') {
         const s = await signed(req, env, 'create-listing'); if (s.error) return bad(s.error, 401);
         const g = await writeGate(env, s.signer, 'listing'); if (g) return bad(g.error, g.status);
+        if (!REHEARSAL_KINDS.includes(s.payload?.kind)) return bad(AI_DOOR_CLOSED, 403);
+        if (!['AFK', 'GDK'].includes(s.payload?.token)) return bad('Rehearsal listings use AFK or GDK test koins only. The marketplace is not open for real money.', 403);
         const e = validListing(s.payload); if (e.length) return bad('invalid: ' + e.join(', '));
         const x = s.payload, idv = crypto.randomUUID();
         await env.DB.prepare('INSERT INTO listings(id,kind,merchant,title,description,price_atomic,token,standard,contract,token_id,royalty_bps,seller,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
@@ -194,6 +199,7 @@ export default {
         return json({ ok: true });
       }
       if (m === 'GET' && p === '/api/intents') return json(await intents(env));
+      if (m === 'POST' && (p === '/api/intents' || /^\/api\/intents\/[0-9a-f-]{36}\/quotes$/.test(p))) return bad(AI_DOOR_CLOSED, 403);
       if (m === 'POST' && p === '/api/intents') {
         const s = await signed(req, env, 'post-intent'); if (s.error) return bad(s.error, 401);
         const g = await writeGate(env, s.signer, 'intent'); if (g) return bad(g.error, g.status);

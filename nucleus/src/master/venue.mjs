@@ -10,6 +10,13 @@ import { requireAdmin } from '../admin.mjs';
 const prefix = '/marketplace';
 const json = (value, status = 200) => Response.json(value, { status, headers: { 'cache-control': 'no-store' } });
 const split = value => (value || '').split(',').map(x => x.trim()).filter(Boolean);
+// Blueprint hard boundary: derivatives, prediction markets and real-world-asset securities stay off and are not shown.
+// Everything else in the AI economy sits behind its door; AFK and GDK are test rehearsal koins.
+const OFF = new Set(['rwa', 'derivatives']);
+const gatedCatalog = {
+  verticals: catalog.verticals.filter(v => !OFF.has(v.id)),
+  assets: catalog.assets.filter(a => !OFF.has(a.vertical)).map(a => ({ ...a, status: ['AFK', 'GDK'].includes(a.symbol) ? 'test-rehearsal' : 'door-closed' })),
+};
 
 export async function masterApi(req, env) {
   const url = new URL(req.url);
@@ -17,9 +24,9 @@ export async function masterApi(req, env) {
   if (isExchangeRoute(path) || path === '/ws') return json({error: genesisInfo(true).exchangeGate}, 403);
   if (req.method === 'GET') {
     if (path === '/v1/genesis') return json(genesisInfo(true));
-    if (path === '/v1/assets') return json(catalog.assets.filter(asset =>
+    if (path === '/v1/assets') return json(gatedCatalog.assets.filter(asset =>
       ['vertical', 'status', 'complianceClass'].every(k => !url.searchParams.has(k) || asset[k] === url.searchParams.get(k))));
-    if (path === '/v1/verticals') return json(catalog.verticals);
+    if (path === '/v1/verticals') return json(gatedCatalog.verticals);
     if (path === '/v1/price') {
       const cents = Number(url.searchParams.get('usdCents'));
       if (!Number.isSafeInteger(cents) || cents < 0) return json({error:'Invalid cents'}, 400);
@@ -44,7 +51,8 @@ function apply(board, verifier, action, id, body, actor) {
     case 'release': return board.release(id, {actor});
     case 'cancel': return board.cancel(id, {orgId:actor});
     case 'submit': return board.submit(id, {...details, memberWallet:actor});
-    case 'verify': verifier.requireReviewer(actor); return board.verify(id, {reviewerId:actor});
+    case 'verify': verifier.requireReviewer(actor); return board.verify(id, {...details, reviewerId:actor});
+    case 'appeal': return board.appeal(id, {...details, memberWallet:actor});
     case 'reject': verifier.requireReviewer(actor); return board.reject(id, {...details, reviewerId:actor});
     case 'record-reward': verifier.requireReviewer(actor); return board.recordReward(id, {recordedBy:actor});
     default: throw Error('Unknown action');
@@ -101,7 +109,7 @@ export class MasterVenue extends DurableObject {
       this.db.exec('INSERT OR REPLACE INTO beacon_state VALUES(1,?)',JSON.stringify(reg.serialize()));
       return json(result);
     }
-    const match = path.match(/^\/v1\/deeds(?:\/(\d+)(?:\/(claim|release|submit|verify|reject|cancel|record-reward))?)?$/);
+    const match = path.match(/^\/v1\/deeds(?:\/(\d+)(?:\/(claim|release|submit|verify|reject|cancel|record-reward|appeal))?)?$/);
     if (!match && !(path === '/v1/rewards' && method === 'GET')) return json({error:'Unknown route'},404);
     const id = Number(match?.[1] || 0);
     if (method === 'GET' && !match?.[2]) {

@@ -40,7 +40,11 @@ export function rootStatusOf(reward) {
 
 // open -> claimed -> submitted -> verified -> reward-recorded
 //                             \-> rejected (terminal, no reward)
+//                             rejected -> appealed (member, once) -> verified | rejected (a different reviewer, final)
 // open|claimed -> cancelled (by the posting organization)
+//
+// Blueprint (page 04): each posting names the organization, the need, the evidence required and the
+// reviewer; decisions come with reasons; appeals have a named path.
 export const DEED_STATES = [
   "open",
   "claimed",
@@ -48,8 +52,11 @@ export const DEED_STATES = [
   "verified",
   "reward-recorded",
   "rejected",
+  "appealed",
   "cancelled",
 ];
+
+const cap = (v, n) => String(v ?? "").slice(0, n);
 
 const WALLET_RE = /^0x[0-9a-fA-F]{40}$/;
 
@@ -131,9 +138,11 @@ export class DeedBoard {
     }
   }
 
-  postDeed({ orgId, orgName = "", title, description = "", category, rewardKoin = "AFK", rewardAmount, location = "" }) {
+  postDeed({ orgId, orgName = "", title, description = "", category, rewardKoin = "AFK", rewardAmount, location = "", evidenceRequired = "", skill = "", when = "", accessibility = "", reviewerName = "" }) {
     if (!orgId) throw new Error("orgId required");
     if (!title) throw new Error("title required");
+    if (!String(orgName).trim()) throw new Error("organization name required: each posting names the organization");
+    if (!String(evidenceRequired).trim()) throw new Error("evidence required: say what proof the reviewer needs");
     if (!DEED_CATEGORIES.includes(category)) {
       throw new Error(`category must be one of ${DEED_CATEGORIES.join(", ")}`);
     }
@@ -143,7 +152,12 @@ export class DeedBoard {
     const deed = {
       id: this.nextId++,
       orgId,
-      orgName, // private: never in public views
+      orgName: cap(orgName, 120), // public: each posting names the organization
+      evidenceRequired: cap(evidenceRequired, 500),
+      skill: cap(skill, 120),
+      when: cap(when, 120),
+      accessibility: cap(accessibility, 200),
+      reviewerName: cap(reviewerName, 120),
       title,
       description,
       category,
@@ -156,6 +170,10 @@ export class DeedBoard {
       evidenceNote: "", // private
       reviewerId: null,
       rejectReason: "",
+      decisionReason: "",
+      appealReason: "",
+      appealedAt: null,
+      firstReviewerId: null,
       salt: null, // private, generated when the reward is recorded
       createdAt: this.now(),
       claimedAt: null,
@@ -206,11 +224,13 @@ export class DeedBoard {
 
   // Human review. The reviewer must be a person other than the member who
   // did the deed — self-verification is refused.
-  verify(id, { reviewerId }) {
+  verify(id, { reviewerId, reason = "" }) {
     const deed = this.#get(id);
-    this.#requireState(deed, ["submitted"], "verify");
+    this.#requireState(deed, ["submitted", "appealed"], "verify");
     if (!reviewerId) throw new Error("reviewerId required: a human reviewer must verify the deed");
     if (sameActor(reviewerId, deed.memberWallet)) throw new Error("a member cannot verify their own deed");
+    if (deed.state === "appealed" && sameActor(reviewerId, deed.firstReviewerId)) throw new Error("an appeal is heard by a different reviewer");
+    deed.decisionReason = cap(reason, 500);
     deed.state = "verified";
     deed.reviewerId = reviewerId;
     deed.verifiedAt = this.now();
@@ -220,13 +240,32 @@ export class DeedBoard {
 
   reject(id, { reviewerId, reason = "" }) {
     const deed = this.#get(id);
-    this.#requireState(deed, ["submitted"], "reject");
+    this.#requireState(deed, ["submitted", "appealed"], "reject");
     if (!reviewerId) throw new Error("reviewerId required: a human reviewer must decide the deed");
     if (sameActor(reviewerId, deed.memberWallet)) throw new Error("a member cannot review their own deed");
+    if (!String(reason).trim()) throw new Error("a reason is required: every decision comes with reasons");
+    if (deed.state === "appealed" && sameActor(reviewerId, deed.firstReviewerId)) throw new Error("an appeal is heard by a different reviewer");
+    if (deed.state === "appealed") deed.appealFinal = true;
     deed.state = "rejected";
+    deed.decisionReason = cap(reason, 500);
     deed.reviewerId = reviewerId;
     deed.rejectReason = reason;
     this.#log(deed.id, "rejected", reviewerId);
+    return this.publicDeed(deed);
+  }
+
+  // Named appeal path: the member may appeal a rejection once; a different reviewer decides, and that decision is final.
+  appeal(id, { memberWallet, reason = "" }) {
+    const deed = this.#get(id);
+    this.#requireState(deed, ["rejected"], "appeal");
+    if (!sameActor(memberWallet, deed.memberWallet)) throw new Error("only the member who did the deed can appeal");
+    if (deed.appealFinal || deed.appealedAt) throw new Error("this deed has already been appealed; the appeal decision is final");
+    if (!String(reason).trim()) throw new Error("say why the decision should be reconsidered");
+    deed.firstReviewerId = deed.reviewerId;
+    deed.appealReason = cap(reason, 500);
+    deed.appealedAt = this.now();
+    deed.state = "appealed";
+    this.#log(deed.id, "appealed", memberWallet);
     return this.publicDeed(deed);
   }
 
@@ -331,10 +370,20 @@ export class DeedBoard {
     return {
       id: deed.id,
       orgId: deed.orgId,
+      orgName: deed.orgName || "",
       title: deed.title,
       description: deed.description,
       category: deed.category,
       location: deed.location,
+      evidenceRequired: deed.evidenceRequired || "",
+      skill: deed.skill || "",
+      when: deed.when || "",
+      accessibility: deed.accessibility || "",
+      reviewerName: deed.reviewerName || "",
+      // Decision reasons are shown to the member; evidence notes and names never are.
+      decisionReason: deed.decisionReason || deed.rejectReason || "",
+      appealed: Boolean(deed.appealedAt),
+      appealFinal: Boolean(deed.appealFinal),
       rewardKoin: deed.rewardKoin,
       rewardAmount: deed.rewardAmount,
       testToken: true,
@@ -354,9 +403,13 @@ export class DeedBoard {
     };
   }
 
-  listDeeds({ state, category } = {}) {
+  // Find a deed: search by place, skill, time and accessibility (blueprint page 04).
+  listDeeds({ state, category, place, skill, when, accessibility, q } = {}) {
+    const has = (v, needle) => !needle || String(v || "").toLowerCase().includes(String(needle).toLowerCase());
     return [...this.deeds.values()]
       .filter((d) => (!state || d.state === state) && (!category || d.category === category))
+      .filter((d) => has(d.location, place) && has(d.skill, skill) && has(d.when, when) && has(d.accessibility, accessibility))
+      .filter((d) => !q || [d.title, d.description, d.orgName, d.location, d.skill].some((v) => has(v, q)))
       .map((d) => this.publicDeed(d));
   }
 

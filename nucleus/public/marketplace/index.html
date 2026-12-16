@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AFROLEDGER Marketplace</title>
+<title>AFROLEDGER Marketplace · Deed board, Shop and Creators</title>
 <meta name="theme-color" content="#0d1410">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -15,7 +15,7 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); }
   header { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 2; }
-  .brand { font-weight: 800; letter-spacing: .08em; }
+  .brand { font-weight: 800; letter-spacing: .08em; color: var(--gold); text-decoration: none; }
   .brand span { color: var(--gold); }
   .stripe { height: 4px; background: linear-gradient(90deg, var(--gold) 0 33%, var(--green) 33% 66%, var(--red) 66%); }
   nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
@@ -65,23 +65,23 @@
 <header>
   <a class="brand" href="/">The Nucleus</a>
   <nav id="nav">
-    <button data-tab="shop" class="on">Shop</button>
+    <button data-tab="deeds" class="on">Deed board</button>
+    <button data-tab="shop">Shop</button>
     <button data-tab="creators">Creators</button>
-    <button data-tab="deeds">Deed board</button>
     <button data-tab="nearby">Koins near me</button>
-    <button data-tab="exchange">Exchange</button>
-    <button data-tab="ai">AI economy</button>
-    <button data-tab="agents">Agents</button>
-    <button data-tab="reserves">Reserves</button>
+    <button data-tab="ai">AI economy (closed)</button>
+    <button data-tab="agents">Agents (closed)</button>
+    <button data-tab="reserves">Transparency</button>
   </nav>
   <button class="btn" id="connect">Connect wallet</button>
 </header>
 <div class="banner on" id="genesis-banner" role="status">Genesis rehearsal · AFK and GDK are practice koins with no monetary value.</div>
 
 <main>
-  <section id="shop" class="on">
+  <section id="shop">
     <h1>Shop the community</h1>
-    <p class="lead">Goods and services from Black-owned businesses. Your payment sits in escrow until you confirm delivery — the seller gets paid automatically if you don't dispute within the window. Prices show in dollars and test koins side by side.</p>
+    <p class="lead">A verified directory of Black-owned and community businesses. Listings show what is offered, accepted payment methods and terms in plain language. Escrow is reserved for services and shipped goods where both sides need protection; ordinary in-person payment stays direct. The Commerce door opens after policy and gates, so everything here is a rehearsal preview with test koins.</p>
+    <p class="honesty">Proposed founding circle, not confirmed participants: Rice PowerSports, Exotic Bath Company, Nonstop Beatz Entertainment, Ionna Photography &amp; Graphics and Hidden Hands. None accepts koins until each has agreed in writing and terms are set.</p>
     <div class="card" style="max-width:640px;margin-bottom:16px">
       <h3>Dual pricing — dollars + test koins</h3>
       <div class="row">
@@ -97,13 +97,20 @@
 
   <section id="creators">
     <h1>Creators</h1>
-    <p class="lead">Art, music, records and collectibles. Creator royalties are paid on every resale, automatically.</p>
+    <p class="lead">Music, art and media with creator-set royalty rules designed to be enforced on supported resales. Rights, licenses and what a buyer actually receives must be stated before purchase. Hidden Hands event sales can become a live doorway, subject to artist control and opt-in agreements.</p>
     <div class="grid" id="nfts"></div>
   </section>
 
-  <section id="deeds">
-    <h1>Deed board — earn by serving</h1>
-    <p class="lead">Organizations post deed opportunities; members claim and complete them; a human reviewer verifies the work. No reward is recorded before human review, and nobody can verify their own deed. Rewards are test koins — practice koins with no monetary value, not redeemable, not a promise of any live amount.</p>
+  <section id="deeds" class="on">
+    <h1>Find a deed</h1>
+    <p class="lead"><b>Need → Deed → Proof → Reward → Spend.</b> An organization posts a real need. A member claims and completes it. A human reviewer verifies the evidence and gives reasons. Only then is a reward recorded under published rules. Nobody can verify their own deed, and every rejection can be appealed once to a different reviewer. Rewards are test koins with no monetary value; no reward amount is promised.</p>
+    <div class="row" style="margin-bottom:10px">
+      <div class="col"><label>Place</label><input id="find-place" placeholder="Neighborhood or venue"></div>
+      <div class="col"><label>Skill</label><input id="find-skill" placeholder="e.g. driving, tutoring, scanning"></div>
+      <div class="col"><label>Time</label><input id="find-when" placeholder="e.g. Saturday, evenings"></div>
+      <div class="col"><label>Accessibility</label><input id="find-access" placeholder="e.g. wheelchair access, remote"></div>
+    </div>
+    <p><button class="btn" id="find-go">Search deeds</button></p>
     <div class="filters" id="deed-filters">
       <button class="btn on" data-category="">All categories</button>
       <button class="btn" data-category="archive-preservation">Archive preservation</button>
@@ -134,9 +141,16 @@
     <div class="grid" id="deed-list"></div>
     <h2>Post a deed (organizations)</h2>
     <div class="card" style="max-width:640px">
-      <label>Title</label><input id="post-title" placeholder="e.g. Mentor Saturday youth session">
+      <label>The need (title)</label><input id="post-title" placeholder="e.g. Mentor Saturday youth session">
       <label>Description (optional)</label><input id="post-description" placeholder="What the member will do">
-      <label>Organization name (private — never shown publicly)</label><input id="post-org" placeholder="optional">
+      <label>Organization name (shown on the posting)</label><input id="post-org" placeholder="Required">
+      <label>Evidence required (what the reviewer needs to see)</label><input id="post-evidence" placeholder="e.g. sign-in sheet and two photos">
+      <label>Reviewer (named person who decides)</label><input id="post-reviewer" placeholder="e.g. J. Smith, block captain">
+      <div class="row">
+        <div class="col"><label>Skill</label><input id="post-skill" placeholder="optional"></div>
+        <div class="col"><label>Time</label><input id="post-when" placeholder="optional"></div>
+        <div class="col"><label>Accessibility</label><input id="post-access" placeholder="optional"></div>
+      </div>
       <div class="row">
         <div class="col"><label>Category</label><select id="post-category">
           <option value="archive-preservation">Archive preservation</option>
@@ -155,7 +169,7 @@
 
   <section id="nearby">
     <h1>Koins accepted here</h1>
-    <p class="lead">Verified businesses and services that accept AFK/GDK test koins. When your phone hears a participating business's beacon, it shows up here — nearest first. Test koins are practice koins with no monetary value.</p>
+    <p class="lead"><b>Phase 5 preview.</b> Hidden Hands-style beacons can signal, with permission, that a nearby business accepts koins. Only verified acceptors with written terms appear. Verified businesses and services that accept AFK/GDK test koins. When your phone hears a participating business's beacon, it shows up here — nearest first. Test koins are practice koins with no monetary value.</p>
     <h2>Near you now</h2>
     <div class="grid" id="nearby-list"><div class="card muted">No beacon sightings yet. Add a rehearsal sighting below, or browse verified acceptors.</div></div>
     <div class="card" style="max-width:640px;margin-top:16px">
@@ -200,14 +214,14 @@
   </section>
 
   <section id="ai">
-    <h1>The AI economy, by layer</h1>
-    <p class="lead">No meme tokens. Every listing does a job: money agents settle with, compute they rent, models they query, proofs they verify, data they buy, frameworks they run on. Regulated assets stay gated until compliance is in place.</p>
+    <h1>An AI economy, kept behind its gates</h1>
+    <p class="lead">This door opens last, behind independent audit and legal review. The layers below are a reference map, not listings: nothing here can be bought, sold or traded. Derivatives, prediction markets, real-world-asset securities, custody and any real-money exchange remain off unless independent audit, legal review and explicit founder approval say otherwise. Synthetic test liquidity is never presented as a market price.</p>
     <div id="verticals"></div>
   </section>
 
   <section id="agents">
-    <h1>Built for agents</h1>
-    <p class="lead">Agents don't fill out checkout forms. They discover the venue over MCP, pay per request with x402, and trade from smart accounts with hard spending limits.</p>
+    <h1>Agent rails (closed)</h1>
+    <p class="lead">The later machine layer lets approved agents buy compute, license work and pay creators under human-set limits. It stays closed until audit and legal review. Know-Your-Agent: an agent has an accountable owner, scoped permissions, spending caps, revocation and a public activity record appropriate to its role.</p>
     <div class="row">
       <div class="col card"><h3>1 · Connect over MCP</h3><pre>{ "mcpServers": { "afroledger": {
   "command": "node",
@@ -220,19 +234,15 @@
     network: "base", maxAmountRequired: "1000", asset: USDC }] }
 GET … X-PAYMENT: &lt;signed EIP-3009 authorization&gt;
 → 200 OK  X-PAYMENT-RESPONSE: { success, transaction }</pre></div>
-      <div class="col card"><h3>3 · Guardrails on-chain</h3><p class="muted">Each agent gets an AgentAccount session key: approved contracts only, approved counterparties only, a per-token hourly cap, an expiry, and a guardian freeze switch. Idle cash sweeps into yield automatically; a small hot balance stays ready for API calls.</p></div>
-      <div class="col card"><h3>4 · Know Your Agent</h3><p class="muted">Agents register in AgentRegistry with their code hash, DID and staked collateral. Every escrowed job updates their record; failed or fraudulent work gets slashed. Agents trade under their owner's KYC.</p></div>
+      <div class="col card"><h3>3 · Guardrails on-chain</h3><p class="muted">Each agent gets a session key: approved contracts only, approved counterparties only, a per-token hourly cap, an expiry, and a guardian freeze switch. No yield, no custody.</p></div>
+      <div class="col card"><h3>4 · Know Your Agent</h3><p class="muted">An agent has an accountable owner, scoped permissions, spending caps, revocation and a public activity record appropriate to its role.</p></div>
     </div>
   </section>
 
   <section id="reserves">
-    <h1>Proof of reserves</h1>
-    <p class="lead">Check that your custodial balance is included in the latest liabilities snapshot, and that reserves cover liabilities.</p>
-    <div class="card" style="max-width:640px">
-      <label>Your address</label><input id="poraddr" placeholder="0x…">
-      <p><button class="btn primary" id="porcheck">Check inclusion</button></p>
-      <pre id="porout">—</pre>
-    </div>
+    <h1>Public transparency</h1>
+    <p class="lead">No custody by default: members control their wallets, so there are no custodial balances to prove. Transparency means the fixed supply of 100,000 GDK and 100,000 AFK, the allocation once decided, treasury movements, contract addresses and incident reports. No reserve snapshot is published during the rehearsal.</p>
+    <div class="card" style="max-width:640px"><p class="muted">Contract addresses and treasury movements are published on <a href="/">The Nucleus homepage</a> under Receipts and transparency once deployed. Until then every address shows as not deployed; nothing is invented.</p></div>
   </section>
 </main>
 

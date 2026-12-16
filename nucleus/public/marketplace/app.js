@@ -91,10 +91,12 @@ function deedDetails(action, body) {
     title: s(body.title), description: s(body.description), orgName: s(body.orgName),
     category: s(body.category), rewardKoin: s(body.rewardKoin || "AFK"),
     rewardAmount: String(Number(body.rewardAmount)), location: s(body.location),
+    evidenceRequired: s(body.evidenceRequired), skill: s(body.skill), when: s(body.when),
+    accessibility: s(body.accessibility), reviewerName: s(body.reviewerName),
   };
   if (action === "claim") return { memberName: s(body.memberName) };
   if (action === "submit") return { evidenceNote: s(body.evidenceNote) };
-  if (action === "reject") return { reason: s(body.reason) };
+  if (action === "reject" || action === "verify" || action === "appeal") return { reason: s(body.reason) };
   return {};
 }
 function deedDetailsHash(action, body) {
@@ -112,6 +114,7 @@ const SIGN_PROMPTS = {
   verify: "Sign to verify this deed (reviewer)",
   reject: "Sign to reject this deed (reviewer)",
   "record-reward": "Sign to record this reward (reviewer)",
+  appeal: "Sign to appeal this decision",
 };
 async function deedCall(action, deedId, path, body) {
   if (rehearsalIdentity()) {
@@ -167,9 +170,12 @@ function ledgerLine(d) {
 async function loadDeeds() {
   const list = $("#deed-list");
   try {
-    const deeds = await api("/v1/deeds" + (deedCategory ? `?category=${encodeURIComponent(deedCategory)}` : ""));
+    const q = new URLSearchParams();
+    if (deedCategory) q.set("category", deedCategory);
+    for (const [k, id] of [["place", "#find-place"], ["skill", "#find-skill"], ["when", "#find-when"], ["accessibility", "#find-access"]]) { const v = $(id).value.trim(); if (v) q.set(k, v); }
+    const deeds = await api("/v1/deeds" + (q.toString() ? "?" + q : ""));
     if (!deeds.length) {
-      list.innerHTML = `<div class="card muted">No deeds posted in this category yet.</div>`;
+      list.innerHTML = `<div class="card muted">No deeds match yet.</div>`;
       return;
     }
     list.innerHTML = "";
@@ -179,14 +185,24 @@ async function loadDeeds() {
       const actions = [];
       if (d.state === "open") actions.push(`<button class="btn primary" data-act="claim">Claim this deed</button>`);
       if (d.state === "claimed") actions.push(`<button class="btn primary" data-act="submit">Submit for review</button>`, `<button class="btn" data-act="release">Release</button>`);
-      if (d.state === "submitted") actions.push(`<button class="btn" data-act="verify">Verify (reviewer)</button>`, `<button class="btn" data-act="reject">Reject (reviewer)</button>`);
+      if (d.state === "rejected" && !d.appealed) actions.push(`<button class="btn" data-act="appeal">Appeal (member)</button>`);
+      if (d.state === "submitted" || d.state === "appealed") actions.push(`<button class="btn" data-act="verify">Verify (reviewer)</button>`, `<button class="btn" data-act="reject">Reject (reviewer)</button>`);
       if (d.state === "verified") actions.push(`<button class="btn primary" data-act="record-reward">Record reward (reviewer)</button>`);
       if (d.state === "open" || d.state === "claimed") actions.push(`<button class="btn" data-act="cancel">Cancel (organization)</button>`);
       el.innerHTML = `
         <h3>${esc(d.title)}</h3>
         <span class="pill">${esc(d.category)}</span><span class="pill state-${esc(d.state)}">${esc(d.state)}</span>
         ${d.description ? `<p class="muted">${esc(d.description)}</p>` : ""}
-        ${d.location ? `<p class="muted">📍 ${esc(d.location)}</p>` : ""}
+        ${d.orgName ? `<p class="muted"><b>Organization:</b> ${esc(d.orgName)}</p>` : ""}
+        ${d.evidenceRequired ? `<p class="muted"><b>Evidence required:</b> ${esc(d.evidenceRequired)}</p>` : ""}
+        ${d.reviewerName ? `<p class="muted"><b>Reviewer:</b> ${esc(d.reviewerName)}</p>` : ""}
+        ${d.location ? `<p class="muted"><b>Place:</b> ${esc(d.location)}</p>` : ""}
+        ${d.skill ? `<p class="muted"><b>Skill:</b> ${esc(d.skill)}</p>` : ""}
+        ${d.when ? `<p class="muted"><b>Time:</b> ${esc(d.when)}</p>` : ""}
+        ${d.accessibility ? `<p class="muted"><b>Accessibility:</b> ${esc(d.accessibility)}</p>` : ""}
+        ${d.decisionReason ? `<p class="muted"><b>Reviewer's reasons:</b> ${esc(d.decisionReason)}</p>` : ""}
+        ${d.state === "appealed" ? `<p class="honesty">Appeal filed. A different reviewer will decide; that decision is final.</p>` : ""}
+        ${d.state === "rejected" && !d.appealed ? `<p class="honesty">You can appeal this decision once. A different reviewer hears it.</p>` : ""}
         <p><span class="reward">${esc(d.rewardAmount)} ${esc(d.rewardKoin)}</span> <span class="honesty">${TEST_KOIN_LABEL}</span></p>
         ${d.memberWallet ? `<p class="muted">Member: ${esc(d.memberWallet.slice(0, 6))}…${esc(d.memberWallet.slice(-4))}</p>` : ""}
         ${d.saltedRoot ? `<p class="muted">Evidence root: ${esc(d.saltedRoot.slice(0, 14))}…</p>` : ""}
@@ -209,8 +225,9 @@ async function deedAction(id, act) {
     else if (act === "submit") await deedCall(act, id, `/v1/deeds/${id}/submit`, { memberWallet: walletAddr, evidenceNote: $("#deed-evidence").value.trim() });
     else if (act === "release") await deedCall(act, id, `/v1/deeds/${id}/release`, { actor: walletAddr });
     else if (act === "cancel") await deedCall(act, id, `/v1/deeds/${id}/cancel`, {});
-    else if (act === "verify") await deedCall(act, id, `/v1/deeds/${id}/verify`, {});
-    else if (act === "reject") await deedCall(act, id, `/v1/deeds/${id}/reject`, { reason: "reviewer decision in storefront" });
+    else if (act === "verify") { const reason = prompt("Reasons for approving (shown to the member):", "Evidence matches what the posting required."); if (reason === null) return; await deedCall(act, id, `/v1/deeds/${id}/verify`, { reason }); }
+    else if (act === "reject") { const reason = prompt("Reasons for this decision (required, shown to the member):"); if (!reason) return deedStatus("A rejection needs reasons."); await deedCall(act, id, `/v1/deeds/${id}/reject`, { reason }); }
+    else if (act === "appeal") { const reason = prompt("Why should this decision be reconsidered? A different reviewer will decide."); if (!reason) return; await deedCall(act, id, `/v1/deeds/${id}/appeal`, { reason }); }
     else if (act === "record-reward") {
       const r = await deedCall(act, id, `/v1/deeds/${id}/record-reward`, {});
       const ledger = r.rootStatus === "committed"
@@ -233,6 +250,10 @@ $("#deed-filters").addEventListener("click", (e) => {
   loadDeeds();
 });
 
+$("#find-go").onclick = () => loadDeeds();
+if (location.hash === "#deeds") { /* deed board is the default tab */ }
+for (const t of ["shop", "creators", "nearby", "ai", "agents", "reserves"]) if (location.hash === "#" + t) document.querySelector(`nav button[data-tab="${t}"]`)?.click();
+
 $("#post-deed").onclick = async () => {
   try {
     const d = await deedCall("post", 0, "/v1/deeds", {
@@ -243,6 +264,11 @@ $("#post-deed").onclick = async () => {
       rewardKoin: $("#post-koin").value,
       rewardAmount: Number($("#post-amount").value),
       location: $("#post-location").value.trim(),
+      evidenceRequired: $("#post-evidence").value.trim(),
+      reviewerName: $("#post-reviewer").value.trim(),
+      skill: $("#post-skill").value.trim(),
+      when: $("#post-when").value.trim(),
+      accessibility: $("#post-access").value.trim(),
     });
     deedStatus(`Deed #${d.id} posted (${d.rewardAmount} ${d.rewardKoin} test koins, no monetary value).`);
     await loadDeeds();
@@ -433,7 +459,7 @@ $("#place").onclick = async () => {
 };
 
 // ---------------- reserves
-$("#porcheck").onclick = async () => {
+if ($("#porcheck")) $("#porcheck").onclick = async () => {
   try {
     const p = await api("/v1/por/proof/" + $("#poraddr").value.trim());
     $("#porout").textContent = `Included ✓\nbalance: ${ethers.formatUnits(p.balance, C.paymentToken.decimals)} ${C.paymentToken.symbol}\nroot: ${p.root}\nproof (${p.proof.length} hashes) — verify on-chain with ProofOfReserves.verifyInclusion`;

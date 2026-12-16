@@ -57,7 +57,7 @@ test('catalog: verified addresses only, regulated products gated, home koins not
   assert.ok(a.every(x => x.price === null));
   assert.ok(a.filter(x => x.layer === 'Tokenized TradFi').every(x => x.status === 'licensed-partner-required'));
   assert.equal(permission({ symbol: 'PERP' }).allowed, false); assert.equal(permission({ symbol: 'GDK' }).allowed, true);
-  assert.equal(MERCHANTS.length, 7); assert.ok(RAILS.length > 10);
+  assert.equal(MERCHANTS.length, 5); assert.ok(RAILS.length > 10);
   for (const L of ['Machine money', 'Compute', 'Intelligence', 'Verifiable inference', 'Data and oracles', 'Agent frameworks']) assert.ok(a.some(x => x.layer === L), L);
 });
 

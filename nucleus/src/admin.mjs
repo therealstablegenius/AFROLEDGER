@@ -37,6 +37,15 @@ export const SETTINGS = {
   autopilot_show: { def: '1', check: v => v === '0' || v === '1', help: 'Show producer: check and publish the daily show, or write a facts-only episode.' },
   autopilot_watchdog: { def: '1', check: v => v === '0' || v === '1', help: 'Watchdog: check chain, explorer and x402 every 5 minutes and post an automatic notice when the chain is down.' },
   autopilot_report_threshold: { def: '3', check: v => /^\d{1,2}$/.test(v) && +v >= 1, help: 'Separate reports that hide a listing automatically.' },
+  blueprint_phase: { def: '1', check: v => /^[1-5]$/.test(v), help: 'Current blueprint phase: 1 Rehearse, 2 Decide, 3 Assure, 4 Launch loop, 5 Extend. Shown on the homepage.' },
+  gate_founder_decisions: { def: 'open', check: v => v === 'open' || v === 'closed', help: 'Phase 2 gate: set to closed only when founder decisions are signed.' },
+  gate_independent_audit: { def: 'open', check: v => v === 'open' || v === 'closed', help: 'Phase 3 gate: set to closed only when the independent audit findings are fixed or accepted in writing.' },
+  gate_legal_review: { def: 'open', check: v => v === 'open' || v === 'closed', help: 'Phase 3 gate: set to closed only when legal review findings are fixed or accepted in writing.' },
+  decision_allocation: { def: 'open', check: v => v === 'open' || v === 'decided', help: 'Founder decision: allocation and governance (60/20/10/10 draft).' },
+  decision_merchants: { def: 'open', check: v => v === 'open' || v === 'decided', help: 'Founder decision: which businesses are invited first, and on what written terms.' },
+  decision_fees: { def: 'open', check: v => v === 'open' || v === 'decided', help: 'Founder decision: marketplace fees, escrow rules and who hears appeals.' },
+  decision_privacy: { def: 'open', check: v => v === 'open' || v === 'decided', help: 'Founder decision: what member information is public, private or reviewer-only.' },
+  decision_trading: { def: 'open', check: v => v === 'open' || v === 'decided', help: 'Founder decision: whether any trading pool is ever wanted.' },
   autopilot_hold_hours: { def: '24', check: v => /^\d{1,3}$/.test(v) && +v >= 1, help: 'Hours a held listing waits for a human before the reviewer turns it down.' },
 };
 
