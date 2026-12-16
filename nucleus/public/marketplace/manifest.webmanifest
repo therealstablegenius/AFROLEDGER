@@ -1,0 +1,2 @@
+{ "name": "AFROLEDGER Marketplace", "short_name": "AFROLEDGER", "start_url": "./index.html", "display": "standalone",
+  "background_color": "#0d1410", "theme_color": "#0d1410", "icons": [] }

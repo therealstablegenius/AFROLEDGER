@@ -18,7 +18,7 @@
     "manifest": "node scripts/manifest.cjs genesis.example.json",
     "people:add": "node scripts/add-person.cjs",
     "people:list": "node scripts/ledger-status.cjs --people",
-    "test": "node --test test/pilot.cjs",
+    "test": "node --test test/pilot.cjs test/nucleus.cjs test/market.mjs",
     "rehearse:sepolia": "node scripts/rehearse-sepolia.cjs",
     "manifest:afk": "node scripts/manifest.cjs genesis-afk.example.json"
   },

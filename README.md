@@ -9,7 +9,9 @@ AfroLedger includes on-chain evidence verification, Solidity contracts, a virtua
 
 ## AfroKoin genesis reference
 
-AfroLedger sets a founding reference of $140 million per AFK: a $14 trillion reparations funding target divided by 100,000 planned AFK. At that benchmark, $1.40 corresponds to 0.00000001 AFK before fees. This reference is a planning measure. Live purchases, cash redemption and market prices are separate from the target. Assess progress through enterprise funds actually received, amounts distributed and household outcomes.
+Each AFK stands for 1 in 100,000 of AfroLedger's $14 trillion mission benchmark. That share is a way to track progress against the benchmark. It is not a price or a value, and AfroKoin is not for sale. Progress is measured by enterprise funds actually received, amounts distributed and household outcomes.
+
+[How the $14 trillion benchmark is calculated](https://nucleus.afroledger.org/benchmark): about 40 million eligible descendants × about $350,000 average per-person wealth disparity ≈ $14 trillion (Darity and Mullen; their count of about 41 million gives $14.3 trillion). Each of the 100,000 AFK represents an equal share of this aspirational reparative objective, so 1 AFK is 1 in 100,000 and 0.00000001 AFK is 1 in 10 trillion. These shares are not prices, market values or promises of payment.
 
 ## Why Howard Rice is developing AfroKoin
 
@@ -57,6 +59,18 @@ The fixed-supply pilot reserves **1,300 AFK and 1,300 GDK** for founder and deve
   exact supply totals, governance address separation, and founder/investor
   cliff schedules, then emits the Keccak-256 hash of the exact JSON bytes. The example
   uses synthetic addresses and amounts. It is not a ratified allocation or deployment input.
+
+## The Nucleus marketplace
+
+`nucleus/` holds The Nucleus, AfroLedger's non-custodial marketplace for goods and services, NFTs and digital assets, and token trading. It includes:
+
+- QR checkout through `NucleusCheckout`
+- agent spending limits, x402 pay-per-call and an MCP server
+- a plain-English contract explainer
+- a role-based admin console at `/admin`
+- the Axiom0 + Ollama daily show
+
+It is a separate Cloudflare Worker from `onboarding/`. See [nucleus/README.md](nucleus/README.md) and [docs/NUCLEUS.md](docs/NUCLEUS.md).
 
 ## Verify and rehearse
 
