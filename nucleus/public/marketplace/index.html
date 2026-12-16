@@ -90,9 +90,10 @@
     <button data-tab="shop">Shop</button>
     <button data-tab="creators">Creators</button>
     <button data-tab="nearby">Koins near me</button>
-    <button data-tab="ai">AI economy (closed)</button>
-    <button data-tab="agents">Agents (closed)</button>
-    <button data-tab="reserves">Transparency</button>
+    <button data-tab="exchange">Exchange</button>
+    <button data-tab="ai">AI economy</button>
+    <button data-tab="agents">Agents</button>
+    <button data-tab="reserves">Reserves</button>
   </nav>
   <button class="btn" id="connect">Connect wallet</button>
 </header>
@@ -102,7 +103,8 @@
   <section id="shop">
     <h1>Shop the community</h1>
     <p class="lead">A verified directory of Black-owned and community businesses. Listings show what is offered, accepted payment methods and terms in plain language. Escrow is reserved for services and shipped goods where both sides need protection; ordinary in-person payment stays direct. The Commerce door opens after policy and gates, so everything here is a rehearsal preview with test koins.</p>
-    <p class="honesty">Proposed founding circle, not confirmed participants: Rice PowerSports, Exotic Bath Company, Nonstop Beatz Entertainment, Ionna Photography &amp; Graphics and Hidden Hands. None accepts koins until each has agreed in writing and terms are set.</p>
+    <p class="muted">Your payment sits in escrow until you confirm delivery — the seller gets paid automatically if you don't dispute within the window. Prices show in dollars and test koins side by side.</p>
+    <p class="honesty">Founding acceptors, terms pending: Rice PowerSports, Exotic Bath Company, Nonstop Beatz Entertainment, Ionna Photography &amp; Graphics, Hidden Hands, Afro Bunny Racing and Mainstream and the Masses Media. None accepts koins until each has agreed in writing and terms are set.</p>
     <div class="card" style="max-width:640px;margin-bottom:16px">
       <h3>Dual pricing — dollars + test koins</h3>
       <div class="row">
@@ -118,12 +120,13 @@
 
   <section id="creators">
     <h1>Creators</h1>
-    <p class="lead">Music, art and media with creator-set royalty rules designed to be enforced on supported resales. Rights, licenses and what a buyer actually receives must be stated before purchase. Hidden Hands event sales can become a live doorway, subject to artist control and opt-in agreements.</p>
+    <p class="lead">Music, art and media with creator-set royalty rules designed to be enforced on supported resales. Rights, licenses and what a buyer actually receives must be stated before purchase. Hidden Hands event sales can become a live doorway, subject to artist control and opt-in agreements. Creator royalties are paid on supported resales automatically.</p>
     <div class="grid" id="nfts"></div>
   </section>
 
   <section id="deeds" class="on">
     <h1>Find a deed</h1>
+    <p class="honesty">New to AfroLedger? Follow the <a href="/#start">January 12 genesis onboarding path</a> first: register, set up a wallet, then come back here.</p>
     <p class="lead"><b>Need → Deed → Proof → Reward → Spend.</b> An organization posts a real need. A member claims and completes it. A human reviewer verifies the evidence and gives reasons. Only then is a reward recorded under published rules. Nobody can verify their own deed, and every rejection can be appealed once to a different reviewer. Rewards are test koins with no monetary value; no reward amount is promised.</p>
     <div class="row" style="margin-bottom:10px">
       <div class="col"><label>Place</label><input id="find-place" placeholder="Neighborhood or venue"></div>
@@ -235,14 +238,16 @@
   </section>
 
   <section id="ai">
-    <h1>An AI economy, kept behind its gates</h1>
-    <p class="lead">This door opens last, behind independent audit and legal review. The layers below are a reference map, not listings: nothing here can be bought, sold or traded. Derivatives, prediction markets, real-world-asset securities, custody and any real-money exchange remain off unless independent audit, legal review and explicit founder approval say otherwise. Synthetic test liquidity is never presented as a market price.</p>
+    <h1>The AI economy, by layer</h1>
+    <p class="lead">No meme tokens. Every listing does a job: money agents settle with, compute they rent, models they query, proofs they verify, data they buy, frameworks they run on. Regulated assets stay gated until compliance is in place.</p>
+    <p class="muted">This door opens last, behind independent audit and legal review. During the rehearsal nothing here can be bought or sold for real money. Derivatives, prediction markets, real-world-asset securities, custody and any real-money exchange remain off unless independent audit, legal review and explicit founder approval say otherwise. Synthetic test liquidity is never presented as a market price.</p>
     <div id="verticals"></div>
   </section>
 
   <section id="agents">
-    <h1>Agent rails (closed)</h1>
-    <p class="lead">The later machine layer lets approved agents buy compute, license work and pay creators under human-set limits. It stays closed until audit and legal review. Know-Your-Agent: an agent has an accountable owner, scoped permissions, spending caps, revocation and a public activity record appropriate to its role.</p>
+    <h1>Built for agents</h1>
+    <p class="lead">Agents don't fill out checkout forms. They discover the venue over MCP, pay per request with x402, and trade from smart accounts with hard spending limits.</p>
+    <p class="muted">The later machine layer lets approved agents buy compute, license work and pay creators under human-set limits. It stays closed until audit and legal review. Know-Your-Agent: an agent has an accountable owner, scoped permissions, spending caps, revocation and a public activity record appropriate to its role.</p>
     <div class="row">
       <div class="col card"><h3>1 · Connect over MCP</h3><pre>{ "mcpServers": { "afroledger": {
   "command": "node",
@@ -261,8 +266,15 @@ GET … X-PAYMENT: &lt;signed EIP-3009 authorization&gt;
   </section>
 
   <section id="reserves">
-    <h1>Public transparency</h1>
+    <h1>Reserves and public transparency</h1>
     <p class="lead">No custody by default: members control their wallets, so there are no custodial balances to prove. Transparency means the fixed supply of 100,000 GDK and 100,000 AFK, the allocation once decided, treasury movements, contract addresses and incident reports. No reserve snapshot is published during the rehearsal.</p>
+    <h2>Proof of reserves</h2>
+    <p class="muted">Check that a custodial balance is included in the latest liabilities snapshot, and that reserves cover liabilities. During the rehearsal members hold their own wallets, so this usually shows nothing to prove.</p>
+    <div class="card" style="max-width:640px;margin-bottom:16px">
+      <label>Your address</label><input id="poraddr" placeholder="0x…">
+      <p><button class="btn primary" id="porcheck">Check inclusion</button></p>
+      <pre id="porout">—</pre>
+    </div>
     <div class="card" style="max-width:640px"><p class="muted">Contract addresses and treasury movements are published on <a href="/">The Nucleus homepage</a> under Receipts and transparency once deployed. Until then every address shows as not deployed; nothing is invented.</p></div>
   </section>
 </main>

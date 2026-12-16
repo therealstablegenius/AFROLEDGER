@@ -16,20 +16,22 @@ test('blueprint: three doors, five phases, five open decisions, phase 1 current 
   assert.equal(blueprint({ blueprint_phase: '3', gate_legal_review: 'closed' }).phases[1].state, 'done');
 });
 
-test('blueprint: founding circle is the five proposed invitees, none accepting koins', () => {
-  assert.deepEqual(MERCHANTS.map(m => m.name), ['Rice PowerSports', 'Exotic Bath Company', 'Nonstop Beatz Entertainment', 'Ionna Photography & Graphics', 'Hidden Hands']);
-  assert.ok(MERCHANTS.every(m => m.acceptingKoins === false && m.status === 'proposed-invite'));
+test('merged: all seven founding acceptors kept, the blueprint five marked first invite, none accepting koins', () => {
+  assert.equal(MERCHANTS.length, 7);
+  assert.deepEqual(MERCHANTS.filter(m => m.firstInvite).map(m => m.name), ['Rice PowerSports', 'Exotic Bath Company', 'Nonstop Beatz Entertainment', 'Ionna Photography & Graphics', 'Hidden Hands']);
+  assert.ok(MERCHANTS.some(m => m.name === 'Afro Bunny Racing') && MERCHANTS.some(m => m.name === 'Mainstream and the Masses Media'));
+  assert.ok(MERCHANTS.every(m => m.acceptingKoins === false));
 });
 
-test('blueprint: hard boundary assets are not listed and AI kinds are closed', () => {
-  assert.ok(!ASSET_LAYERS.some(a => /PERP|OPTION|PREDICT|RWA/.test(a.symbol)));
+test('merged: tokenized TradFi layer restored (gated), AI kinds still defined', () => {
+  assert.ok(ASSET_LAYERS.some(a => /PERP|RWA/.test(a.symbol)));
   assert.ok(AI_KINDS.every(k => !REHEARSAL_KINDS.includes(k)));
 });
 
-test('homepage renders every blueprint section and no trading tab', () => {
+test('homepage renders every blueprint section, the January 12 path and every original tab', () => {
   const h = html({ NETWORK: 'eip155:84532' }, blueprint({}));
   for (const t of ['The Marketplace Built Around the Deed', 'The loop is the marketplace', 'One architecture, three doors', 'High-end means made with respect', 'Spending power with a local address', 'An AI economy, kept behind its gates', 'Verify the deed. Protect the person.', 'Earn each door before opening it']) assert.ok(h.includes(t), t);
-  assert.ok(!h.includes('Token trading'));
+  for (const t of ['Genesis onboarding', 'join.afroledger.org/join-ledger', 'Token trading', 'NFTs &amp; digital', 'Agents &amp; machine', 'AI asset layers', 'Reserves &amp; receipts', 'Daily show', 'Steward', 'Enter as member', 'id="swapform"', 'id="intentform"']) assert.ok(h.includes(t), t);
 });
 
 test('deed board: postings name org, evidence and reviewer; rejections need reasons; one appeal to a different reviewer', () => {

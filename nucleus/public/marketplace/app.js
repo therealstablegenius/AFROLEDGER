@@ -252,7 +252,7 @@ $("#deed-filters").addEventListener("click", (e) => {
 
 $("#find-go").onclick = () => loadDeeds();
 if (location.hash === "#deeds") { /* deed board is the default tab */ }
-for (const t of ["shop", "creators", "nearby", "ai", "agents", "reserves"]) if (location.hash === "#" + t) document.querySelector(`nav button[data-tab="${t}"]`)?.click();
+for (const t of ["shop", "creators", "nearby", "exchange", "ai", "agents", "reserves"]) if (location.hash === "#" + t) document.querySelector(`nav button[data-tab="${t}"]`)?.click();
 
 $("#post-deed").onclick = async () => {
   try {

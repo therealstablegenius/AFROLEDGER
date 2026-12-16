@@ -14,7 +14,7 @@ import { adminHtml, adminJs } from './admin-page.mjs';
 import { deployHtml, deployJs, deployKeccakJs } from './deploy-page.mjs';
 import { benchmarkHtml } from './benchmark-page.mjs';
 import { runSchedule } from './autopilot.mjs';
-import { blueprint, REHEARSAL_KINDS, AI_DOOR_CLOSED, TRADING_CLOSED } from './blueprint.mjs';
+import { blueprint } from './blueprint.mjs';
 import qrcode from 'qrcode-generator';
 
 export function qrSvg(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 4, scalable: true }); }
@@ -159,7 +159,7 @@ export default {
           await caches.default.put(cacheKey, res.clone()); return res;
         } catch (e) { return bad(e.message); }
       }
-      if (m === 'GET' && p === '/api/swap') return json({ ready: false, gated: true, reason: TRADING_CLOSED });
+      if (m === 'GET' && p === '/api/swap') return json(swapLink(env, Object.fromEntries(url.searchParams)));
       if (m === 'GET' && p === '/api/reserves') return json(await reserves(env));
       if (m === 'GET' && p === '/api/x402') return json(paymentRequired(env, url.origin + '/api/x402/market', 'The Nucleus machine market snapshot'));
       if (m === 'GET' && p === '/api/x402/market') return withPayment(req, env, 'The Nucleus machine market snapshot', async () => ({ at: new Date().toISOString(), assets: assets(env), native: NATIVE_LISTINGS, listings: await listings(env), intents: await intents(env) }), {
@@ -182,8 +182,6 @@ export default {
       if (m === 'POST' && p === '/api/listings') {
         const s = await signed(req, env, 'create-listing'); if (s.error) return bad(s.error, 401);
         const g = await writeGate(env, s.signer, 'listing'); if (g) return bad(g.error, g.status);
-        if (!REHEARSAL_KINDS.includes(s.payload?.kind)) return bad(AI_DOOR_CLOSED, 403);
-        if (!['AFK', 'GDK'].includes(s.payload?.token)) return bad('Rehearsal listings use AFK or GDK test koins only. The marketplace is not open for real money.', 403);
         const e = validListing(s.payload); if (e.length) return bad('invalid: ' + e.join(', '));
         const x = s.payload, idv = crypto.randomUUID();
         await env.DB.prepare('INSERT INTO listings(id,kind,merchant,title,description,price_atomic,token,standard,contract,token_id,royalty_bps,seller,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
@@ -199,7 +197,6 @@ export default {
         return json({ ok: true });
       }
       if (m === 'GET' && p === '/api/intents') return json(await intents(env));
-      if (m === 'POST' && (p === '/api/intents' || /^\/api\/intents\/[0-9a-f-]{36}\/quotes$/.test(p))) return bad(AI_DOOR_CLOSED, 403);
       if (m === 'POST' && p === '/api/intents') {
         const s = await signed(req, env, 'post-intent'); if (s.error) return bad(s.error, 401);
         const g = await writeGate(env, s.signer, 'intent'); if (g) return bad(g.error, g.status);
