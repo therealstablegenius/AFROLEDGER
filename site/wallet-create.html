@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your wallet | AfroLedger</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/wallet-create.js"></script>
+</head>
+<body>
+<main id="wallet-builder">
+<section class="hero"><h1>Create your AfroLedger wallet</h1><p>Create an Ethereum-compatible wallet, download an encrypted backup, and verify it before registering your receiving address.</p><a href="/#wallet">Back to Wallet Guide</a></section>
+<noscript><p>Enable JavaScript to create a wallet on this device.</p></noscript>
+<form class="card form" id="wallet-setup">
+<h2>1. Create and back up your wallet</h2>
+<p>Your browser generates the keys on this device. Your password and keys stay on this page. AfroLedger cannot recover them. You can do this without spending money.</p>
+<label>Choose a unique backup password<input name="password" type="password" minlength="16" maxlength="256" autocomplete="new-password" required></label>
+<label>Confirm backup password<input name="confirmation" type="password" minlength="16" maxlength="256" autocomplete="new-password" required></label>
+<button class="primary" type="submit" disabled>Create wallet and encrypt backup</button>
+</form>
+<section class="card content" id="wallet-backup" hidden>
+<h2>2. Download and verify your backup</h2>
+<p>Keep the encrypted file somewhere you can recover it and keep the password separately. The file and password together give access to the wallet.</p>
+<p><a id="wallet-download" class="text-link" download>Download encrypted wallet backup</a></p>
+<form class="form" id="wallet-check">
+<label>Select the downloaded backup<input type="file" name="backup" accept=".json,application/json" required></label>
+<label>Backup password<input name="password" type="password" autocomplete="off" maxlength="256" required></label>
+<button class="primary" type="submit">Verify backup</button>
+</form>
+</section>
+<section class="card content" id="wallet-finish" hidden>
+<h2>3. Register your public address</h2>
+<p>Backup verified. Copy this public address and paste it into early registration after signing in.</p>
+<label>Public receiving address<input id="created-address" readonly></label>
+<button type="button" class="action" id="copy-created-address">Copy public address</button>
+<p><a class="text-link" href="/#registration">Open early registration</a></p>
+<p>To send or trade when supported, import the encrypted keystore into a compatible wallet app. Check that the app supports keystore import before choosing it. Rewards and live trading are pending.</p>
+</section>
+<p id="wallet-progress" class="card" role="status" aria-live="polite">Loading wallet tools…</p>
+</main>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"308e17dfab8a4a9384dae7ca83721925","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
