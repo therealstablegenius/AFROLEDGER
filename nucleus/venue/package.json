@@ -1,0 +1,23 @@
+{
+  "name": "@afroledger/nucleus-venue",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The Nucleus off-chain venue: REST/WebSocket/FIX 4.4 order book, RFQ liquidity aggregation, intents pool, compliance screening, tax/audit engine, proof of reserves, custody/bridge adapters and an MCP server for agents. Runs alongside the Cloudflare Worker.",
+  "scripts": {
+    "start": "node src/api/server.js",
+    "mcp": "node src/mcp/server.js",
+    "fix": "FIX_PORT=9878 node src/api/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "ethers": "6.17.0",
+    "express": "4.22.3",
+    "ws": "8.23.2",
+    "zod": "3.25.76"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

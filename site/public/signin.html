@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in | AfroLedger</title>
+<meta name="description" content="Sign in to AfroLedger with your member wallet.">
+<link rel="stylesheet" href="/style.css"><script type="module" src="/signin.js"></script>
+</head>
+<body>
+<main id="signin" class="signin-page" style="max-width:680px;margin:0 auto;padding:24px 16px">
+<section class="hero"><div class="eyebrow">AfroLedger · Member database</div><h1>Sign in to AfroLedger</h1><p>Use the wallet tied to your AfroLedger membership. Signing proves you control the wallet. It never moves funds or approves spending.</p><a class="text-link" href="/">Back to AfroLedger</a></section>
+<noscript><p class="card">Enable JavaScript to sign in.</p></noscript>
+<section class="card content">
+<h2>Already a member</h2>
+<p>Sign in with the same wallet you joined with at AfroLedger.</p>
+<div class="chips"><button class="primary" type="button" id="login-browser">Sign in with browser wallet</button></div>
+<p class="muted">MetaMask, Coinbase Wallet or any Ethereum wallet works. On a phone, open this page inside your wallet app's browser.</p>
+<details><summary>Sign in with an AfroLedger wallet file instead</summary>
+<form class="form" id="login-file"><label>Encrypted wallet backup<input type="file" name="backup" accept=".json,application/json" required></label><label>Backup password<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label><p class="muted">The file is unlocked on this device only. Your password and key never leave your browser.</p><button class="primary">Sign in with wallet file</button></form>
+</details>
+</section>
+<form class="card form" id="join">
+<h2>New to AfroLedger</h2>
+<p>Create your membership with a wallet you control. Don't have one? <a class="text-link" href="/wallet-create">Create a wallet on AfroLedger</a>.</p>
+<label>Display name<input name="name" maxlength="100" autocomplete="name" required></label>
+<label>Contact email (optional)<input name="email" type="email" maxlength="254" autocomplete="email"></label>
+<fieldset style="border:0;padding:0;margin:8px 0"><legend>Programs you're interested in</legend>
+<label><input type="checkbox" name="program" value="AFK" checked> AfroKoin (AFK)</label>
+<label><input type="checkbox" name="program" value="GDK"> GodKoin (GDK)</label></fieldset>
+<label><input type="checkbox" name="consent" required> I agree to AfroLedger storing my wallet address, display name and optional email for membership.</label>
+<div class="chips"><button class="primary" type="submit">Join with browser wallet</button><button class="secondary" type="button" id="join-file-toggle">Join with wallet file</button></div>
+<div id="join-file" hidden><label>Encrypted wallet backup<input type="file" name="backup" accept=".json,application/json"></label><label>Backup password<input name="password" type="password" autocomplete="current-password" maxlength="256"></label><button class="primary" type="button" id="join-file-go">Join with wallet file</button></div>
+</form>
+<p id="signin-status" class="card" role="status" aria-live="polite" hidden></p>
+</main>
+</body>
+</html>
