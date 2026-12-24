@@ -1,4 +1,5 @@
 import { masterApi } from './master/venue.mjs';
+import { linkedMarketplaces } from './linked-marketplaces.mjs';
 export { MasterVenue } from './master/venue.mjs';
 // The Nucleus Worker: marketplace for goods & services, NFTs / digital assets and token trading.
 // Non-custodial by design. No private keys, no balances held, no orders executed on anyone's behalf.
@@ -111,6 +112,7 @@ async function visitTick(env) {
 
 export default {
   async fetch(req, env, ctx) {
+    const directory = linkedMarketplaces(req, env); if (directory) return directory;
     if (ctx?.waitUntil && env.DB) ctx.waitUntil(visitTick(env));
     const url = new URL(req.url), p = url.pathname, m = req.method;
     if (m === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST', 'access-control-allow-headers': 'content-type,authorization,PAYMENT-SIGNATURE', 'access-control-expose-headers': 'PAYMENT-REQUIRED,PAYMENT-RESPONSE' } });
