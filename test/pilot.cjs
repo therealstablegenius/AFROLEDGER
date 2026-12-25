@@ -196,3 +196,36 @@ test('both prepared deployment transactions match their mined receipts and fixed
         assert.equal(await token.balanceOf(admin.address),parseEther('1300'));
     }
 });
+
+test('both program reviews flow through the shared registry, oracle and GDK payout', async t => {
+    const {provider,admin,recipient,guardian,verifiers}=await setup(t);
+    const {types,programs,submitApproval,prepareApproval}=require('../scripts/program-oracle.cjs');
+    const registry=await deploy('EvidenceRegistry',admin,admin.address);
+    const oracle=await deploy('ProgramEvidenceOracle',admin,registry);
+    await (await registry.addAttestor(oracle)).wait();
+    await (await oracle.setOperator(admin.address,true)).wait();
+    const token=await deploy('GodKoin',admin,admin.address,id('program genesis'),await developerSchedule(provider,guardian.address));
+    const pool=await deploy('VerifiedGodKoinRewards',admin,token,registry,admin.address,guardian.address,2,10,30);
+    await (await token.transfer(pool,50)).wait();
+    for(const signer of verifiers)await (await pool.addVerifier(signer.address)).wait();
+    const chainId=(await provider.getNetwork()).chainId;
+    const domain={name:'AfroLedger Private Program Review',version:'1',chainId,verifyingContract:await oracle.getAddress()};
+    const claimDomain={name:'GodKoin Verified Rewards',version:'2',chainId,verifyingContract:await pool.getAddress()};
+    const claimTypes={Reward:['address recipient','uint256 amount','bytes32 decisionId','bytes32 evidenceRoot','uint256 deadline'].map(s=>{const [type,name]=s.split(' ');return {type,name}})};
+    const now=(await provider.getBlock('latest')).timestamp;
+    for(const [program,activity] of Object.entries(programs)){
+        const issuer=Wallet.createRandom();
+        const enrollment=new Map([[issuer.address,{active:true,program,churchId:program==='DivineLedger'?'synthetic-church':null}]]);
+        const review={program,activity,caseKey:id('synthetic case '+program),recipient:recipient.address,amount:5,deadline:now+3600,salt:id('synthetic salt '+program)};
+        const signature=await issuer.signTypedData(domain,types,review);
+        assert.throws(()=>prepareApproval(domain,review,signature,new Map(),now));
+        await assert.rejects(oracle.connect(recipient).submit.staticCall(review.caseKey,id('root')));
+        const ticket=await submitApproval(oracle,review,signature,enrollment);
+        await assert.rejects(oracle.submit.staticCall(review.caseKey,ticket.evidenceRoot));
+        const sigs=await Promise.all(verifiers.map(s=>s.signTypedData(claimDomain,claimTypes,ticket)));
+        const args=[ticket.amount,ticket.decisionId,ticket.evidenceRoot,ticket.deadline,sigs];
+        await (await pool.connect(recipient).claim(...args)).wait();
+        await assert.rejects(pool.connect(recipient).claim.staticCall(...args));
+    }
+    assert.equal(await token.balanceOf(recipient.address),10n);
+});
