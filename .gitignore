@@ -5,3 +5,5 @@ data/people.json
 deployments/
 .wrangler/
 .dev.vars
+
+.ledger-state/
